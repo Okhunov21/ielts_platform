@@ -1,0 +1,11 @@
+node_modules/
+.env
+database/cdi_ielts.db
+public/uploads/payments/
+public/uploads/audio/
+public/uploads/listening/
+public/uploads/reading/
+public/uploads/images/
+public/uploads/submissions/
+*.log
+.DS_Store

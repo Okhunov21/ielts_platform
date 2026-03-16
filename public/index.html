@@ -1,0 +1,1835 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>CDI IELTS Mock Platform</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+/* ─── RESET & BASE ─────────────────────────────────────────── */
+*{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --bg:#080c14;
+  --bg2:#0d1220;
+  --bg3:#111827;
+  --card:#131c2e;
+  --card2:#192135;
+  --border:#1e2d47;
+  --border2:#253450;
+  --a:#4f8ef7;
+  --a2:#818cf8;
+  --g:#10b981;
+  --r:#f43f5e;
+  --y:#fbbf24;
+  --text:#f1f5f9;
+  --t2:#94a3b8;
+  --t3:#475569;
+  --font:'Plus Jakarta Sans',sans-serif;
+  --rad:12px;
+}
+html,body{height:100%;font-family:var(--font);background:var(--bg);color:var(--text);font-size:14px;line-height:1.5;-webkit-font-smoothing:antialiased}
+a{color:var(--a);text-decoration:none}
+button,input,select,textarea{font-family:var(--font)}
+button{cursor:pointer}
+.hidden{display:none!important}
+
+/* ─── PAGES ─────────────────────────────────────────────────── */
+.page{display:none;min-height:100vh}
+.page.active{display:block}
+
+/* ─── AUTH ──────────────────────────────────────────────────── */
+.auth-bg{
+  min-height:100vh;display:flex;align-items:center;justify-content:center;padding:20px;
+  background:var(--bg);
+  background-image:
+    radial-gradient(ellipse 600px 400px at 20% 50%,rgba(79,142,247,.07) 0%,transparent 70%),
+    radial-gradient(ellipse 400px 300px at 80% 20%,rgba(129,140,248,.06) 0%,transparent 60%);
+}
+.auth-box{
+  width:100%;max-width:420px;
+  background:var(--card);
+  border:1px solid var(--border);
+  border-radius:20px;
+  padding:40px 36px;
+  box-shadow:0 24px 48px rgba(0,0,0,.5);
+}
+.auth-head{text-align:center;margin-bottom:28px}
+.auth-head .logo-wrap{
+  width:60px;height:60px;border-radius:16px;
+  background:linear-gradient(135deg,var(--a),var(--a2));
+  display:inline-flex;align-items:center;justify-content:center;
+  font-size:26px;margin-bottom:14px;
+  box-shadow:0 8px 20px rgba(79,142,247,.3);
+}
+.auth-head h1{font-size:22px;font-weight:800;letter-spacing:-.3px}
+.auth-head p{color:var(--t2);font-size:13px;margin-top:3px}
+.tabs{display:flex;background:var(--bg3);border-radius:10px;padding:4px;margin-bottom:24px}
+.tabs button{flex:1;padding:8px;border:none;background:transparent;color:var(--t2);font-size:13px;font-weight:600;border-radius:7px;transition:.2s}
+.tabs button.on{background:var(--card2);color:var(--text);box-shadow:0 2px 6px rgba(0,0,0,.3)}
+.fl{display:flex;flex-direction:column;gap:4px;margin-bottom:16px}
+.fl label{font-size:12px;font-weight:600;color:var(--t2);text-transform:uppercase;letter-spacing:.6px}
+.fi{
+  background:var(--bg3);border:1.5px solid var(--border);border-radius:10px;
+  padding:11px 14px;color:var(--text);font-size:14px;width:100%;transition:.2s;outline:none
+}
+.fi:focus{border-color:var(--a);background:var(--bg2)}
+select.fi{appearance:none;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6' fill='none'%3E%3Cpath d='M1 1l4 4 4-4' stroke='%2394a3b8' stroke-width='1.5' stroke-linecap='round'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 12px center}
+textarea.fi{resize:vertical;min-height:90px}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:7px;padding:10px 18px;border-radius:9px;font-size:13px;font-weight:600;border:none;cursor:pointer;transition:.2s;white-space:nowrap;letter-spacing:.1px}
+.btn-p{background:linear-gradient(135deg,var(--a),var(--a2));color:#fff;box-shadow:0 4px 12px rgba(79,142,247,.25)}
+.btn-p:hover{transform:translateY(-1px);box-shadow:0 6px 18px rgba(79,142,247,.35)}
+.btn-g{background:var(--g);color:#fff}
+.btn-g:hover{background:#059669}
+.btn-r{background:var(--r);color:#fff}
+.btn-r:hover{background:#e11d48}
+.btn-y{background:var(--y);color:#0f0f0f}
+.btn-o{background:transparent;color:var(--t2);border:1.5px solid var(--border)}
+.btn-o:hover{border-color:var(--a);color:var(--a)}
+.btn-w{width:100%}
+.btn-sm{padding:6px 12px;font-size:12px}
+.btn:disabled{opacity:.45;pointer-events:none}
+.link-row{text-align:center;margin-top:14px;font-size:12px;color:var(--t3)}
+.link-row a{color:var(--a);font-weight:600}
+
+/* ─── LAYOUT ────────────────────────────────────────────────── */
+.app{display:flex;min-height:100vh}
+.side{
+  width:240px;min-height:100vh;
+  background:var(--card);border-right:1px solid var(--border);
+  display:flex;flex-direction:column;
+  position:fixed;top:0;left:0;bottom:0;z-index:80;
+  transition:transform .25s;
+}
+.side-logo{padding:20px 16px 14px;border-bottom:1px solid var(--border)}
+.side-logo .lr{display:flex;align-items:center;gap:10px}
+.side-logo .li{
+  width:36px;height:36px;border-radius:10px;
+  background:linear-gradient(135deg,var(--a),var(--a2));
+  display:flex;align-items:center;justify-content:center;font-size:16px;flex-shrink:0
+}
+.side-logo h2{font-size:15px;font-weight:800;letter-spacing:-.2px}
+.side-logo span{font-size:11px;color:var(--t3);display:block;margin-top:1px}
+.side-nav{flex:1;padding:12px 8px;overflow-y:auto}
+.nav-sec{margin-bottom:20px}
+.nav-sec-t{font-size:10px;font-weight:700;color:var(--t3);text-transform:uppercase;letter-spacing:1px;padding:0 8px;margin-bottom:6px}
+.ni{
+  display:flex;align-items:center;gap:10px;padding:9px 10px;border-radius:9px;
+  color:var(--t2);font-size:13px;font-weight:500;cursor:pointer;transition:.15s;margin-bottom:1px;user-select:none
+}
+.ni:hover{background:var(--bg3);color:var(--text)}
+.ni.on{background:linear-gradient(135deg,rgba(79,142,247,.12),rgba(129,140,248,.08));color:var(--a);border:1px solid rgba(79,142,247,.18)}
+.ni .ic{width:18px;text-align:center;font-size:15px;flex-shrink:0}
+.ni .nb{margin-left:auto;background:var(--r);color:#fff;font-size:10px;font-weight:700;padding:1px 7px;border-radius:20px}
+.side-foot{padding:12px 8px;border-top:1px solid var(--border)}
+.uc{display:flex;align-items:center;gap:9px;padding:9px 10px;background:var(--bg3);border-radius:9px;cursor:pointer;transition:.15s}
+.uc:hover{background:var(--bg2)}
+.ua{width:32px;height:32px;background:linear-gradient(135deg,var(--a),var(--a2));border-radius:9px;display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:700;color:#fff;flex-shrink:0}
+.ui-name{font-size:13px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ui-role{font-size:11px;color:var(--t3)}
+.main{flex:1;margin-left:240px;display:flex;flex-direction:column;min-height:100vh}
+.topbar{
+  background:var(--card);border-bottom:1px solid var(--border);
+  padding:14px 24px;display:flex;align-items:center;justify-content:space-between;
+  position:sticky;top:0;z-index:50
+}
+.topbar h2{font-size:17px;font-weight:700;letter-spacing:-.2px}
+.topbar-r{display:flex;align-items:center;gap:8px}
+.content{padding:24px;flex:1}
+
+/* ─── CARDS ─────────────────────────────────────────────────── */
+.card{background:var(--card);border:1px solid var(--border);border-radius:var(--rad);padding:20px}
+.card-h{display:flex;align-items:center;justify-content:space-between;margin-bottom:18px}
+.card-t{font-size:15px;font-weight:700;letter-spacing:-.2px}
+.g2{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.g3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:16px}
+.g4{display:grid;grid-template-columns:repeat(4,1fr);gap:16px}
+
+/* ─── STAT CARDS ────────────────────────────────────────────── */
+.sc{background:var(--card);border:1px solid var(--border);border-radius:var(--rad);padding:18px;display:flex;flex-direction:column;gap:6px}
+.sc .si{width:40px;height:40px;border-radius:10px;display:flex;align-items:center;justify-content:center;font-size:18px;margin-bottom:4px}
+.sc .sv{font-size:26px;font-weight:800;letter-spacing:-.5px}
+.sc .sl{font-size:12px;color:var(--t2)}
+.sc .ss{font-size:11px;font-weight:600}
+.bg-a{background:rgba(79,142,247,.12)}.tc-a{color:var(--a)}
+.bg-g{background:rgba(16,185,129,.12)}.tc-g{color:var(--g)}
+.bg-p{background:rgba(129,140,248,.12)}.tc-p{color:var(--a2)}
+.bg-y{background:rgba(251,191,36,.12)}.tc-y{color:var(--y)}
+.bg-r{background:rgba(244,63,94,.12)}.tc-r{color:var(--r)}
+
+/* ─── TABLE ─────────────────────────────────────────────────── */
+.tw{overflow-x:auto;border-radius:var(--rad);border:1px solid var(--border)}
+table{width:100%;border-collapse:collapse}
+thead th{background:var(--bg3);padding:10px 14px;text-align:left;font-size:11px;font-weight:700;color:var(--t3);text-transform:uppercase;letter-spacing:.5px}
+tbody tr{border-top:1px solid var(--border);transition:.12s}
+tbody tr:hover{background:rgba(255,255,255,.02)}
+tbody td{padding:11px 14px;font-size:13px;vertical-align:middle}
+
+/* ─── BADGE ─────────────────────────────────────────────────── */
+.bd{display:inline-flex;align-items:center;padding:3px 9px;border-radius:20px;font-size:11px;font-weight:600}
+.bd-g{background:rgba(16,185,129,.12);color:var(--g)}
+.bd-a{background:rgba(79,142,247,.12);color:var(--a)}
+.bd-r{background:rgba(244,63,94,.12);color:var(--r)}
+.bd-y{background:rgba(251,191,36,.12);color:var(--y)}
+.bd-x{background:var(--bg3);color:var(--t3)}
+
+/* ─── MODAL ─────────────────────────────────────────────────── */
+.mo{position:fixed;inset:0;background:rgba(0,0,0,.75);backdrop-filter:blur(6px);z-index:1000;display:flex;align-items:center;justify-content:center;padding:20px}
+.mo-box{background:var(--card);border:1px solid var(--border);border-radius:18px;width:100%;max-width:520px;max-height:90vh;overflow-y:auto;box-shadow:0 20px 60px rgba(0,0,0,.6)}
+.mo-h{padding:22px 24px 0;display:flex;align-items:center;justify-content:space-between}
+.mo-h h3{font-size:16px;font-weight:700}
+.mo-b{padding:20px 24px}
+.mo-f{padding:0 24px 20px;display:flex;gap:10px;justify-content:flex-end}
+.xbtn{background:none;border:none;color:var(--t3);font-size:20px;width:30px;height:30px;display:flex;align-items:center;justify-content:center;border-radius:7px;cursor:pointer}
+.xbtn:hover{background:var(--bg3);color:var(--text)}
+
+/* ─── TOAST ─────────────────────────────────────────────────── */
+#toasts{position:fixed;top:16px;right:16px;z-index:9999;display:flex;flex-direction:column;gap:8px}
+.toast{
+  background:var(--card2);border:1px solid var(--border2);border-radius:11px;
+  padding:12px 16px;display:flex;align-items:center;gap:10px;font-size:13px;
+  box-shadow:0 8px 24px rgba(0,0,0,.4);min-width:260px;max-width:340px;
+  animation:tin .3s ease
+}
+.toast.ok{border-color:rgba(16,185,129,.3);color:var(--g)}
+.toast.err{border-color:rgba(244,63,94,.3);color:var(--r)}
+.toast.inf{border-color:rgba(79,142,247,.3);color:var(--a)}
+@keyframes tin{from{transform:translateX(110%);opacity:0}to{transform:none;opacity:1}}
+
+/* ─── ALERTS ────────────────────────────────────────────────── */
+.al{padding:12px 16px;border-radius:10px;font-size:13px;margin-bottom:14px;display:flex;align-items:flex-start;gap:9px}
+.al-g{background:rgba(16,185,129,.1);border:1px solid rgba(16,185,129,.2);color:var(--g)}
+.al-r{background:rgba(244,63,94,.1);border:1px solid rgba(244,63,94,.2);color:var(--r)}
+.al-a{background:rgba(79,142,247,.1);border:1px solid rgba(79,142,247,.2);color:var(--a)}
+.al-y{background:rgba(251,191,36,.1);border:1px solid rgba(251,191,36,.2);color:var(--y)}
+
+/* ─── EXAM CARD ─────────────────────────────────────────────── */
+.ec{
+  background:var(--card);border:1px solid var(--border);border-radius:var(--rad);
+  padding:20px;transition:.2s;position:relative;overflow:hidden
+}
+.ec::before{content:'';position:absolute;top:0;left:0;right:0;height:2px;background:linear-gradient(90deg,var(--a),var(--a2))}
+.ec:hover{border-color:rgba(79,142,247,.3);transform:translateY(-2px);box-shadow:0 8px 24px rgba(0,0,0,.3)}
+.ec-date{display:inline-flex;align-items:center;gap:5px;background:var(--bg3);border-radius:7px;padding:4px 10px;font-size:12px;color:var(--t2);margin-bottom:10px}
+.ec-price{font-size:22px;font-weight:800;color:var(--a);letter-spacing:-.5px}
+
+/* ─── RESULT CARD ───────────────────────────────────────────── */
+.rc{background:var(--card);border:1px solid var(--border);border-radius:var(--rad);padding:20px}
+.bs{display:inline-flex;width:48px;height:48px;align-items:center;justify-content:center;background:linear-gradient(135deg,var(--a),var(--a2));border-radius:13px;font-size:18px;font-weight:800;color:#fff;box-shadow:0 4px 12px rgba(79,142,247,.3)}
+
+/* ─── UPLOAD ZONE ───────────────────────────────────────────── */
+.uz{border:2px dashed var(--border2);border-radius:10px;padding:24px 16px;text-align:center;cursor:pointer;transition:.2s;background:var(--bg3)}
+.uz:hover,.uz.drag{border-color:var(--a);background:rgba(79,142,247,.04)}
+.uz input[type=file]{display:none}
+.uz-ic{font-size:28px;margin-bottom:6px}
+.uz-t{font-size:13px;color:var(--t2)}
+.uz-fn{font-size:12px;color:var(--g);margin-top:6px;font-weight:600}
+
+/* ─── BAR CHART ─────────────────────────────────────────────── */
+.bc-item{display:flex;align-items:center;gap:10px;margin-bottom:8px}
+.bc-lbl{width:60px;font-size:11px;color:var(--t2);text-align:right;flex-shrink:0}
+.bc-trk{flex:1;height:7px;background:var(--bg3);border-radius:4px;overflow:hidden}
+.bc-fill{height:100%;background:linear-gradient(90deg,var(--a),var(--a2));border-radius:4px;transition:width 1s ease}
+.bc-val{width:50px;font-size:11px;color:var(--t2);font-weight:600}
+
+/* ─── DIVIDER ───────────────────────────────────────────────── */
+.div{height:1px;background:var(--border);margin:16px 0}
+
+/* ─── EMPTY STATE ───────────────────────────────────────────── */
+.es{text-align:center;padding:48px 20px;color:var(--t3)}
+.es .ei{font-size:40px;margin-bottom:10px}
+.es p{font-size:14px}
+
+/* ─── MONITOR CARD ──────────────────────────────────────────── */
+.mc{background:var(--card);border:1px solid var(--border);border-radius:var(--rad);padding:16px}
+.pb{height:5px;background:var(--bg3);border-radius:3px;overflow:hidden;margin-top:5px}
+.pb-f{height:100%;background:linear-gradient(90deg,var(--a),var(--a2));border-radius:3px}
+
+/* ─── IMG PREVIEW ───────────────────────────────────────────── */
+.ip-ov{position:fixed;inset:0;background:rgba(0,0,0,.9);z-index:9000;display:flex;align-items:center;justify-content:center;cursor:zoom-out}
+.ip-ov img{max-width:90%;max-height:90%;border-radius:10px;box-shadow:0 0 60px rgba(0,0,0,.8)}
+
+/* ─── TEST INTERFACE ────────────────────────────────────────── */
+.test-wrap{display:flex;flex-direction:column;min-height:100vh;background:var(--bg)}
+.test-hdr{
+  background:var(--card);border-bottom:1px solid var(--border);
+  padding:0 20px;height:56px;display:flex;align-items:center;justify-content:space-between;
+  position:sticky;top:0;z-index:60;flex-shrink:0
+}
+.test-hdr-l{display:flex;align-items:center;gap:12px}
+.test-hdr-c{display:flex;align-items:center;gap:10px}
+.test-secs{display:flex;gap:3px}
+.test-sec{padding:6px 12px;border-radius:7px;font-size:12px;font-weight:600;color:var(--t3);background:transparent;border:none;transition:.15s}
+.test-sec.done{color:var(--g)}
+.test-sec.act{background:var(--a);color:#fff}
+.test-sec.wait{color:var(--t3)}
+.timer{background:var(--bg3);border:1.5px solid var(--border2);border-radius:9px;padding:6px 14px;font-size:16px;font-weight:800;color:var(--y);letter-spacing:.5px;min-width:80px;text-align:center}
+.timer.red{color:var(--r);border-color:rgba(244,63,94,.4);animation:pulse 1s infinite}
+@keyframes pulse{0%,100%{opacity:1}50%{opacity:.55}}
+.test-body{flex:1;overflow:hidden;display:flex}
+.test-pdf-wrap{flex:1;position:relative}
+.test-pdf-wrap iframe{width:100%;height:100%;border:none;display:block}
+.test-writing{flex:1;padding:20px;overflow-y:auto;display:flex;flex-direction:column;gap:14px}
+.task-box{background:var(--card);border:1px solid var(--border);border-radius:var(--rad);padding:16px}
+.task-title{font-size:13px;font-weight:700;color:var(--a);margin-bottom:10px;text-transform:uppercase;letter-spacing:.5px}
+.task-img-wrap{margin-bottom:10px}
+.task-img-wrap img{
+  max-width:100%;max-height:220px;width:auto;height:auto;
+  border-radius:8px;border:1px solid var(--border);
+  object-fit:contain;display:block
+}
+.task-prompt{background:var(--bg3);border-radius:8px;padding:12px;font-size:13px;color:var(--t2);line-height:1.6;margin-bottom:10px}
+.task-ta{width:100%;background:var(--bg3);border:1.5px solid var(--border);border-radius:9px;padding:12px;color:var(--text);font-size:13px;line-height:1.7;resize:vertical;outline:none;transition:.2s;min-height:150px}
+.task-ta:focus{border-color:var(--a);background:var(--bg2)}
+.wc{font-size:11px;color:var(--t3);margin-top:4px}
+
+/* ─── BREAK / COUNTDOWN / DONE SCREENS ─────────────────────── */
+.center-screen{min-height:100vh;display:flex;align-items:center;justify-content:center;background:var(--bg);background-image:radial-gradient(ellipse 500px 400px at 50% 50%,rgba(79,142,247,.05) 0%,transparent 70%)}
+.cs-box{text-align:center;padding:40px 28px;max-width:400px;width:100%}
+.cs-box .icon{font-size:56px;margin-bottom:16px;display:block}
+.cs-box h2{font-size:26px;font-weight:800;margin-bottom:8px;letter-spacing:-.4px}
+.cs-box p{color:var(--t2);font-size:14px;line-height:1.6}
+.big-time{font-size:64px;font-weight:800;color:var(--a);margin:20px 0;letter-spacing:-2px;line-height:1}
+.big-time.green{color:var(--g)}
+.prog-dots{display:flex;justify-content:center;gap:8px;margin:16px 0}
+.prog-dot{width:10px;height:10px;border-radius:50%;background:var(--border2)}
+.prog-dot.done{background:var(--g)}
+.prog-dot.act{background:var(--a)}
+
+/* ─── RESPONSIVE ────────────────────────────────────────────── */
+@media(max-width:768px){
+  .side{transform:translateX(-100%)}
+  .side.open{transform:none}
+  .main{margin-left:0}
+  .g2,.g3,.g4{grid-template-columns:1fr}
+  .content{padding:14px}
+}
+
+/* ─── SCROLLBAR ─────────────────────────────────────────────── */
+::-webkit-scrollbar{width:5px;height:5px}
+::-webkit-scrollbar-track{background:transparent}
+::-webkit-scrollbar-thumb{background:var(--border2);border-radius:3px}
+
+/* ─── PAYMENT IMG ───────────────────────────────────────────── */
+.pay-img{width:64px;height:64px;object-fit:cover;border-radius:7px;border:1px solid var(--border);cursor:pointer;transition:.15s}
+.pay-img:hover{transform:scale(1.05)}
+</style>
+</head>
+<body>
+<div id="toasts"></div>
+
+<!-- ══════════════ USER AUTH ══════════════ -->
+<div id="p-uauth" class="page active">
+<div class="auth-bg">
+<div class="auth-box">
+  <div class="auth-head">
+    <div class="logo-wrap">📚</div>
+    <h1>CDI IELTS</h1>
+    <p>Mock Test Platform</p>
+  </div>
+  <div class="tabs">
+    <button class="on" id="tab-login" onclick="uTab('login')">Kirish</button>
+    <button id="tab-reg" onclick="uTab('reg')">Ro'yxatdan o'tish</button>
+  </div>
+  <!-- LOGIN -->
+  <div id="form-login">
+    <div class="fl"><label>Telefon</label><input class="fi" id="l-phone" type="tel" placeholder="+998901234567"></div>
+    <div class="fl"><label>Parol</label><input class="fi" id="l-pass" type="password" placeholder="••••••••" onkeydown="if(event.key==='Enter')uLogin()"></div>
+    <button class="btn btn-p btn-w" onclick="uLogin()">Kirish</button>
+    <div class="link-row">Admin? <a href="javascript:void(0)" onclick="goPage('p-aauth')">Admin Panel</a> &nbsp;·&nbsp; Owner? <a href="javascript:void(0)" onclick="goPage('p-oauth')">Owner Panel</a></div>
+  </div>
+  <!-- REGISTER -->
+  <div id="form-reg" class="hidden">
+    <div class="fl"><label>To'liq ism</label><input class="fi" id="r-name" placeholder="Ism Familiya"></div>
+    <div class="fl"><label>Telefon</label><input class="fi" id="r-phone" type="tel" placeholder="+998901234567"></div>
+    <div class="fl"><label>Email (ixtiyoriy)</label><input class="fi" id="r-email" type="email" placeholder="email@example.com"></div>
+    <div class="fl"><label>Parol</label><input class="fi" id="r-pass" type="password" placeholder="Kamida 6 ta belgi"></div>
+    <button class="btn btn-p btn-w" onclick="uReg()">Ro'yxatdan o'tish</button>
+  </div>
+</div></div></div>
+
+<!-- ══════════════ USER PANEL ══════════════ -->
+<div id="p-user" class="page">
+<div class="app">
+  <div class="side" id="u-side">
+    <div class="side-logo">
+      <div class="lr"><div class="li">📚</div><div><h2>CDI IELTS</h2><span>Mock Platform</span></div></div>
+    </div>
+    <nav class="side-nav">
+      <div class="nav-sec">
+        <div class="nav-sec-t">Asosiy</div>
+        <div class="ni on" onclick="uNav('home')"><span class="ic">🏠</span>Dashboard</div>
+        <div class="ni" onclick="uNav('exams')"><span class="ic">📅</span>Exam Dates</div>
+        <div class="ni" onclick="uNav('mine')"><span class="ic">📋</span>Imtihonlarim</div>
+        <div class="ni" onclick="uNav('results')"><span class="ic">🎯</span>My Results</div>
+        <div class="ni" onclick="uNav('news')"><span class="ic">📰</span>Yangiliklar</div>
+      </div>
+      <div class="nav-sec">
+        <div class="nav-sec-t">Profil</div>
+        <div class="ni" onclick="uNav('settings')"><span class="ic">⚙️</span>Settings</div>
+      </div>
+    </nav>
+    <div class="side-foot">
+      <div class="uc" onclick="uNav('settings')">
+        <div class="ua" id="u-av">U</div>
+        <div><div class="ui-name" id="u-nm">Foydalanuvchi</div><div class="ui-role">Student</div></div>
+      </div>
+      <button class="btn btn-o btn-w" style="margin-top:8px" onclick="doLogout('user')">Chiqish</button>
+    </div>
+  </div>
+  <div class="main">
+    <div class="topbar">
+      <h2 id="u-ptitle">Dashboard</h2>
+      <div class="topbar-r">
+        <button class="btn btn-o btn-sm" onclick="loadNotifs()" style="position:relative">
+          🔔 <span id="nb" class="hidden" style="background:var(--r);color:#fff;border-radius:20px;padding:1px 6px;font-size:10px;font-weight:700;margin-left:2px"></span>
+        </button>
+      </div>
+    </div>
+    <div class="content" id="u-content"></div>
+  </div>
+</div>
+</div>
+
+<!-- ══════════════ TEST PAGE ══════════════ -->
+<div id="p-test" class="page">
+  <div class="test-wrap" id="test-wrap"></div>
+</div>
+
+<!-- ══════════════ ADMIN AUTH ══════════════ -->
+<div id="p-aauth" class="page">
+<div class="auth-bg">
+<div class="auth-box">
+  <div class="auth-head">
+    <div class="logo-wrap" style="background:linear-gradient(135deg,#6366f1,#8b5cf6)">🛡️</div>
+    <h1>Admin Panel</h1>
+    <p>CDI IELTS Mock Platform</p>
+  </div>
+  <div class="fl"><label>Username</label><input class="fi" id="a-user" placeholder="admin"></div>
+  <div class="fl"><label>Parol</label><input class="fi" id="a-pass" type="password" placeholder="••••••••" onkeydown="if(event.key==='Enter')aLogin()"></div>
+  <button class="btn btn-w" style="background:linear-gradient(135deg,#6366f1,#8b5cf6);color:#fff" onclick="aLogin()">Kirish</button>
+  <div class="link-row"><a href="javascript:void(0)" onclick="goPage('p-uauth')">← User Panel</a> &nbsp;·&nbsp; <a href="javascript:void(0)" onclick="goPage('p-oauth')">Owner Panel</a></div>
+</div></div></div>
+
+<!-- ══════════════ ADMIN PANEL ══════════════ -->
+<div id="p-admin" class="page">
+<div class="app">
+  <div class="side">
+    <div class="side-logo">
+      <div class="lr"><div class="li" style="background:linear-gradient(135deg,#6366f1,#8b5cf6)">🛡️</div><div><h2>Admin</h2><span>CDI IELTS</span></div></div>
+    </div>
+    <nav class="side-nav">
+      <div class="nav-sec">
+        <div class="nav-sec-t">Boshqaruv</div>
+        <div class="ni on" onclick="aNav('dash')"><span class="ic">📊</span>Dashboard</div>
+        <div class="ni" onclick="aNav('pays')"><span class="ic">💳</span>To'lovlar <span class="nb hidden" id="a-pnb"></span></div>
+        <div class="ni" onclick="aNav('users')"><span class="ic">👥</span>Foydalanuvchilar</div>
+        <div class="ni" onclick="aNav('edates')"><span class="ic">📅</span>Exam Dates</div>
+        <div class="ni" onclick="aNav('upload')"><span class="ic">📤</span>Test Yuklash</div>
+        <div class="ni" onclick="aNav('results')"><span class="ic">🎯</span>Natijalar</div>
+        <div class="ni" onclick="aNav('live')"><span class="ic">📡</span>Live Monitor</div>
+        <div class="ni" onclick="aNav('posts')"><span class="ic">📰</span>Postlar</div>
+      </div>
+    </nav>
+    <div class="side-foot">
+      <div class="uc">
+        <div class="ua" style="background:linear-gradient(135deg,#6366f1,#8b5cf6)">A</div>
+        <div><div class="ui-name" id="a-nm">Admin</div><div class="ui-role">Administrator</div></div>
+      </div>
+      <button class="btn btn-o btn-w" style="margin-top:8px" onclick="doLogout('admin')">Chiqish</button>
+    </div>
+  </div>
+  <div class="main">
+    <div class="topbar">
+      <h2 id="a-ptitle">Dashboard</h2>
+      <div class="topbar-r">
+        <button class="btn btn-o btn-sm" onclick="aNav('live')">📡 Live</button>
+      </div>
+    </div>
+    <div class="content" id="a-content"></div>
+  </div>
+</div>
+</div>
+
+<!-- ══════════════ OWNER AUTH ══════════════ -->
+<div id="p-oauth" class="page">
+<div class="auth-bg">
+<div class="auth-box">
+  <div class="auth-head">
+    <div class="logo-wrap" style="background:linear-gradient(135deg,#f59e0b,#ef4444)">👑</div>
+    <h1>Owner Panel</h1>
+    <p>CDI IELTS Mock Platform</p>
+  </div>
+  <div class="fl"><label>Username</label><input class="fi" id="o-user" placeholder="ogabek"></div>
+  <div class="fl"><label>Parol</label><input class="fi" id="o-pass" type="password" placeholder="••••••••" onkeydown="if(event.key==='Enter')oLogin()"></div>
+  <button class="btn btn-w" style="background:linear-gradient(135deg,#f59e0b,#ef4444);color:#fff" onclick="oLogin()">Kirish</button>
+  <div class="link-row"><a href="javascript:void(0)" onclick="goPage('p-uauth')">← User Panel</a></div>
+</div></div></div>
+
+<!-- ══════════════ OWNER PANEL ══════════════ -->
+<div id="p-owner" class="page">
+<div class="app">
+  <div class="side">
+    <div class="side-logo">
+      <div class="lr"><div class="li" style="background:linear-gradient(135deg,#f59e0b,#ef4444)">👑</div><div><h2>Owner</h2><span>CDI IELTS</span></div></div>
+    </div>
+    <nav class="side-nav">
+      <div class="nav-sec">
+        <div class="nav-sec-t">Tahlil</div>
+        <div class="ni on" onclick="oNav('dash')"><span class="ic">📊</span>Dashboard</div>
+        <div class="ni" onclick="oNav('revenue')"><span class="ic">💰</span>Daromad</div>
+        <div class="ni" onclick="oNav('opays')"><span class="ic">💳</span>Barcha To'lovlar</div>
+        <div class="ni" onclick="oNav('ores')"><span class="ic">🎯</span>Barcha Natijalar</div>
+      </div>
+      <div class="nav-sec">
+        <div class="nav-sec-t">Boshqaruv</div>
+        <div class="ni" onclick="oNav('admins')"><span class="ic">🛡️</span>Adminlar</div>
+        <div class="ni" onclick="oNav('osett')"><span class="ic">⚙️</span>Sozlamalar</div>
+      </div>
+    </nav>
+    <div class="side-foot">
+      <div class="uc">
+        <div class="ua" style="background:linear-gradient(135deg,#f59e0b,#ef4444)">O</div>
+        <div><div class="ui-name">Ogabek</div><div class="ui-role">Owner</div></div>
+      </div>
+      <button class="btn btn-o btn-w" style="margin-top:8px" onclick="doLogout('owner')">Chiqish</button>
+    </div>
+  </div>
+  <div class="main">
+    <div class="topbar"><h2 id="o-ptitle">Dashboard</h2></div>
+    <div class="content" id="o-content"></div>
+  </div>
+</div>
+</div>
+
+<!-- ══════════════ GLOBAL MODAL ══════════════ -->
+<div class="mo hidden" id="gmo">
+  <div class="mo-box">
+    <div class="mo-h">
+      <h3 id="mo-title"></h3>
+      <button class="xbtn" onclick="cModal()">✕</button>
+    </div>
+    <div class="mo-b" id="mo-body"></div>
+    <div class="mo-f" id="mo-foot"></div>
+  </div>
+</div>
+
+<script>
+// ═══════════════════════════════════════════════════
+// CORE
+// ═══════════════════════════════════════════════════
+const T = {user:null,admin:null,owner:null};
+let CU = null, timerID = null, monID = null;
+
+function api(path, opts={}) {
+  const role   = opts.role || 'user';
+  const tok    = T[role];
+  const isForm = opts.body instanceof FormData;
+  const hdrs   = {};
+  if (!isForm) hdrs['Content-Type'] = 'application/json';
+  if (tok)     hdrs['Authorization'] = 'Bearer ' + tok;
+
+  return fetch('/api' + path, {
+    method:  opts.method || 'GET',
+    headers: hdrs,
+    body: isForm ? opts.body : (opts.body ? JSON.stringify(opts.body) : undefined)
+  }).then(async r => {
+    let d = {};
+    try { d = await r.json(); } catch(e) { d = { error: 'Server javobi noto\'g\'ri (JSON emas)' }; }
+    if (!r.ok) {
+      const msg = d.error || d.message || `HTTP ${r.status}: ${r.statusText}`;
+      throw new Error(msg);
+    }
+    return d;
+  }).catch(e => {
+    // Network error (server off, CORS, etc.)
+    if (e.message === 'Failed to fetch' || e.message.includes('NetworkError')) {
+      throw new Error('Server bilan ulanishda xato. Internet yoki server holatini tekshiring.');
+    }
+    throw e;
+  });
+}
+
+function toast(msg, type='inf') {
+  const el = document.createElement('div');
+  el.className = `toast ${type==='success'?'ok':type==='error'?'err':'inf'}`;
+  const ic = type==='success'?'✅':type==='error'?'❌':'ℹ️';
+  el.innerHTML = `<span>${ic}</span><span style="flex:1">${msg}</span>`;
+  document.getElementById('toasts').appendChild(el);
+  setTimeout(() => el.style.cssText='opacity:0;transform:translateX(110%);transition:.3s', 3000);
+  setTimeout(() => el.remove(), 3400);
+}
+
+function goPage(id) {
+  document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+  window.scrollTo(0, 0);
+  // Update URL so browser refresh keeps correct panel
+  const urlMap = {
+    'p-owner': '/owner', 'p-oauth': '/owner',
+    'p-admin': '/admin', 'p-aauth': '/admin',
+    'p-user':  '/',      'p-uauth': '/',
+    'p-test':  '/'
+  };
+  const newPath = urlMap[id] || '/';
+  if (location.pathname !== newPath) {
+    history.replaceState(null, '', newPath);
+  }
+}
+
+function oModal(title, body, foot='') {
+  document.getElementById('mo-title').textContent = title;
+  document.getElementById('mo-body').innerHTML = body;
+  document.getElementById('mo-foot').innerHTML = foot;
+  document.getElementById('gmo').classList.remove('hidden');
+}
+function cModal() { document.getElementById('gmo').classList.add('hidden'); }
+
+function doLogout(role) {
+  T[role] = null;
+  localStorage.removeItem('cdi_' + role);
+  if (role === 'user')  { CU = null; goPage('p-uauth'); }
+  else if (role === 'admin') goPage('p-aauth');
+  else if (role === 'owner') goPage('p-oauth');
+}
+
+const fDate = d => d ? new Date(d).toLocaleDateString('uz-UZ') : '—';
+const fDT   = d => d ? new Date(d).toLocaleString('uz-UZ') : '—';
+const fMon  = n => Number(n||0).toLocaleString()+' UZS';
+const navig = (scope, sel) => {
+  document.querySelectorAll(`#p-${scope} .ni`).forEach(n=>n.classList.remove('on'));
+  document.querySelectorAll(`#p-${scope} .ni`).forEach(n=>{
+    if((n.getAttribute('onclick')||'').includes(`'${sel}'`)) n.classList.add('on');
+  });
+};
+
+function bBadge(s) {
+  if(s==='approved') return '<span class="bd bd-g">✅ Tasdiqlangan</span>';
+  if(s==='pending')  return '<span class="bd bd-y">⏳ Kutilmoqda</span>';
+  if(s==='rejected') return '<span class="bd bd-r">❌ Rad etildi</span>';
+  return '<span class="bd bd-x">—</span>';
+}
+
+// ═══════════════════════════════════════════════════
+// USER AUTH
+// ═══════════════════════════════════════════════════
+function uTab(t) {
+  document.getElementById('tab-login').classList.toggle('on', t==='login');
+  document.getElementById('tab-reg').classList.toggle('on', t==='reg');
+  document.getElementById('form-login').classList.toggle('hidden', t!=='login');
+  document.getElementById('form-reg').classList.toggle('hidden', t!=='reg');
+}
+
+async function uLogin() {
+  const phone = document.getElementById('l-phone').value.trim();
+  const pass  = document.getElementById('l-pass').value;
+  if (!phone || !pass) { toast('Telefon va parol kiriting', 'error'); return; }
+
+  const btn = document.querySelector('#form-login .btn-p');
+  if (btn) { btn.disabled = true; btn.textContent = 'Kiring...'; }
+
+  try {
+    const d = await api('/auth/user/login', {method:'POST', body:{ phone, password: pass }});
+    T.user = d.token;
+    localStorage.setItem('cdi_user', d.token);
+    const prof = await api('/user/profile', {role:'user'});
+    CU = prof;
+    initUser(prof);
+  } catch(e) {
+    toast(e.message, 'error');
+    if (btn) { btn.disabled = false; btn.textContent = 'Kirish'; }
+  }
+}
+
+async function uReg() {
+  const name  = document.getElementById('r-name').value.trim();
+  const phone = document.getElementById('r-phone').value.trim();
+  const email = document.getElementById('r-email').value.trim();
+  const pass  = document.getElementById('r-pass').value;
+  if (!name || !phone || !pass) { toast('Ism, telefon va parol kiriting', 'error'); return; }
+  if (pass.length < 6) { toast('Parol kamida 6 ta belgi bo\'lsin', 'error'); return; }
+
+  const btn = document.querySelector('#form-reg .btn-p');
+  if (btn) { btn.disabled = true; btn.textContent = 'Yuklanmoqda...'; }
+
+  try {
+    const d = await api('/auth/user/register', {method:'POST', body:{
+      full_name: name, phone,
+      email: email || undefined,
+      password: pass
+    }});
+    T.user = d.token;
+    localStorage.setItem('cdi_user', d.token);
+    const prof = await api('/user/profile', {role:'user'});
+    CU = prof;
+    initUser(prof);
+    toast('Ro\'yxatdan o\'tdingiz!', 'success');
+  } catch(e) {
+    toast(e.message, 'error');
+    if (btn) { btn.disabled = false; btn.textContent = 'Ro\'yxatdan o\'tish'; }
+  }
+}
+
+// ═══════════════════════════════════════════════════
+// USER PANEL
+// ═══════════════════════════════════════════════════
+function initUser(u) {
+  document.getElementById('u-nm').textContent = u.full_name || u.phone;
+  document.getElementById('u-av').textContent = (u.full_name||u.phone||'U')[0].toUpperCase();
+  goPage('p-user');
+  uNav('home');
+  loadNotifs();
+}
+
+async function loadNotifs() {
+  try {
+    const ns = await api('/user/notifications',{role:'user'});
+    const cnt = ns.filter(n=>!n.is_read).length;
+    const el = document.getElementById('nb');
+    if(cnt>0){el.textContent=cnt;el.classList.remove('hidden');}
+    else el.classList.add('hidden');
+  } catch(e){}
+}
+
+const U_TITLES = {home:'Dashboard',exams:'Exam Dates',mine:'Imtihonlarim',results:'My Results',news:'Yangiliklar',settings:'Settings'};
+
+function uNav(s) {
+  navig('user',s);
+  document.getElementById('u-ptitle').textContent = U_TITLES[s]||s;
+  const c = document.getElementById('u-content');
+  ({home:uHome,exams:uExams,mine:uMine,results:uResults,news:uNews,settings:uSettings})[s]?.(c);
+}
+
+async function uHome(c) {
+  c.innerHTML = loading();
+  try {
+    const [regs, ress] = await Promise.all([
+      api('/user/my-registrations',{role:'user'}),
+      api('/user/my-results',{role:'user'})
+    ]);
+    const appr = regs.filter(r=>r.payment_status==='approved').length;
+    const pend = regs.filter(r=>r.payment_status==='pending').length;
+    const avg  = ress.length ? (ress.reduce((s,r)=>s+parseFloat(r.overall_score||0),0)/ress.length).toFixed(1) : '—';
+    const lr   = ress[0];
+    const next = regs.find(r=>r.payment_status==='approved' && new Date(r.exam_date+'T'+r.exam_time)>new Date());
+    c.innerHTML = `
+      <div class="g4" style="margin-bottom:20px">
+        <div class="sc"><div class="si bg-a"><span class="tc-a">📋</span></div><div class="sv">${regs.length}</div><div class="sl">Jami ro'yxatlar</div></div>
+        <div class="sc"><div class="si bg-g"><span class="tc-g">✅</span></div><div class="sv">${appr}</div><div class="sl">Tasdiqlangan</div></div>
+        <div class="sc"><div class="si bg-y"><span class="tc-y">⏳</span></div><div class="sv">${pend}</div><div class="sl">Kutilmoqda</div></div>
+        <div class="sc"><div class="si bg-p"><span class="tc-p">⭐</span></div><div class="sv">${avg}</div><div class="sl">O'rtacha ball</div></div>
+      </div>
+      <div class="g2">
+        <div class="card">
+          <div class="card-h"><div class="card-t">Keyingi imtihon</div></div>
+          ${next ? `
+            <div style="background:var(--bg3);border-radius:10px;padding:16px">
+              <div style="font-weight:700;font-size:15px;margin-bottom:6px">${next.title}</div>
+              <div style="color:var(--t2);font-size:13px;margin-bottom:12px">📅 ${next.exam_date} &nbsp;⏰ ${next.exam_time}</div>
+              <button class="btn btn-p btn-sm" onclick="checkTest(${next.exam_id})">Test holatini ko'rish →</button>
+            </div>` : `<div class="es"><div class="ei">📅</div><p>Imtihon rejalashtirilmagan</p></div>`}
+        </div>
+        <div class="card">
+          <div class="card-h"><div class="card-t">So'nggi natija</div></div>
+          ${lr ? `
+            <div style="text-align:center;padding:16px 0">
+              <div class="bs" style="width:64px;height:64px;font-size:26px;margin:0 auto 12px">${lr.overall_score}</div>
+              <div style="font-weight:700;margin-bottom:4px">${lr.exam_title}</div>
+              <div style="font-size:12px;color:var(--t2);margin-bottom:14px">${fDate(lr.exam_date)}</div>
+              <div style="display:flex;justify-content:center;gap:20px;font-size:13px">
+                ${['L','R','W'].map((k,i)=>`<div><div style="color:var(--t3);margin-bottom:2px">${k}</div><div style="font-weight:800;font-size:16px">${[lr.listening_score,lr.reading_score,lr.writing_score][i]||'—'}</div></div>`).join('')}
+              </div>
+            </div>` : `<div class="es"><div class="ei">🎯</div><p>Hali natija yo'q</p></div>`}
+        </div>
+      </div>`;
+  } catch(e) { c.innerHTML = err(e); }
+}
+
+async function uExams(c) {
+  c.innerHTML = loading();
+  try {
+    const exams = await api('/user/exam-dates',{role:'user'});
+    if(!exams.length){c.innerHTML='<div class="es"><div class="ei">📅</div><p>Hozircha imtihon sanasi yo\'q</p></div>';return;}
+    c.innerHTML = `<div class="g2">${exams.map(e=>`
+      <div class="ec">
+        <div class="ec-date">📅 ${e.exam_date} &nbsp;⏰ ${e.exam_time}</div>
+        <h3 style="font-size:16px;font-weight:700;margin-bottom:6px">${e.title}</h3>
+        <p style="font-size:13px;color:var(--t2);margin-bottom:14px">${e.description||'IELTS Mock Test'}</p>
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:14px">
+          <div class="ec-price">${fMon(e.price)}</div>
+          <div style="font-size:12px;color:var(--t2)">👥 ${e.enrolled_count||0}/${e.max_students}</div>
+        </div>
+        ${e.user_payment_status==='approved'
+          ? `<div style="display:flex;gap:8px;align-items:center"><span class="bd bd-g">✅ Ro'yxatdan o'tgansiz</span><button class="btn btn-p btn-sm" onclick="checkTest(${e.id})">Ko'rish →</button></div>`
+          : e.user_payment_status==='pending'
+          ? `<span class="bd bd-y">⏳ To'lov kutilmoqda</span>`
+          : `<button class="btn btn-p" onclick="showRegModal(${e.id},'${esc(e.title)}',${e.price})">Ro'yxatdan o'tish</button>`}
+      </div>`).join('')}</div>`;
+  } catch(e) { c.innerHTML = err(e); }
+}
+
+async function uMine(c) {
+  c.innerHTML = loading();
+  try {
+    const regs = await api('/user/my-registrations',{role:'user'});
+    if(!regs.length){c.innerHTML='<div class="es"><div class="ei">📋</div><p>Ro\'yxat topilmadi</p></div>';return;}
+    c.innerHTML = `<div class="tw"><table>
+      <thead><tr><th>Imtihon</th><th>Sana</th><th>Vaqt</th><th>Narx</th><th>To'lov</th><th>Test</th><th></th></tr></thead>
+      <tbody>${regs.map(r=>`<tr>
+        <td><strong>${r.title}</strong></td>
+        <td>${r.exam_date}</td><td>${r.exam_time}</td>
+        <td>${fMon(r.price)}</td>
+        <td>${bBadge(r.payment_status)}</td>
+        <td>${r.session_status?`<span class="bd bd-a">${r.session_status}</span>`:'<span class="bd bd-x">—</span>'}</td>
+        <td>${r.payment_status==='approved'?`<button class="btn btn-p btn-sm" onclick="checkTest(${r.exam_id})">Ko'rish</button>`:''}
+        </td></tr>`).join('')}
+      </tbody></table></div>`;
+  } catch(e) { c.innerHTML = err(e); }
+}
+
+async function uResults(c) {
+  c.innerHTML = loading();
+  try {
+    const ress = await api('/user/my-results',{role:'user'});
+    if(!ress.length){c.innerHTML='<div class="es"><div class="ei">🎯</div><p>Hali natija e\'lon qilinmagan</p></div>';return;}
+    c.innerHTML = `<div class="g2">${ress.map(r=>`
+      <div class="rc">
+        <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:14px">
+          <div><div style="font-weight:700;font-size:15px">${r.exam_title}</div><div style="font-size:12px;color:var(--t2);margin-top:2px">${fDate(r.exam_date)}</div></div>
+          <div class="bs">${r.overall_score||'—'}</div>
+        </div>
+        <div class="g3">
+          ${['Listening','Reading','Writing'].map((n,i)=>`
+            <div style="background:var(--bg3);border-radius:9px;padding:12px;text-align:center">
+              <div style="font-size:10px;color:var(--t3);text-transform:uppercase;letter-spacing:.5px;margin-bottom:4px">${n}</div>
+              <div style="font-size:20px;font-weight:800;color:var(--a)">${[r.listening_score,r.reading_score,r.writing_score][i]||'—'}</div>
+            </div>`).join('')}
+        </div>
+        ${r.feedback?`<div style="margin-top:12px;font-size:13px;color:var(--t2);background:var(--bg3);padding:10px;border-radius:8px;line-height:1.6">${r.feedback}</div>`:''}
+      </div>`).join('')}`;
+  } catch(e) { c.innerHTML = err(e); }
+}
+
+async function uNews(c) {
+  c.innerHTML = loading();
+  try {
+    const posts = await api('/user/posts',{role:'user'});
+    if(!posts.length){c.innerHTML='<div class="es"><div class="ei">📰</div><p>Hali yangilik yo\'q</p></div>';return;}
+    c.innerHTML = `<div style="display:flex;flex-direction:column;gap:14px">${posts.map(p=>`
+      <div class="card">
+        ${p.image?`<img src="${p.image}" style="width:100%;max-height:200px;object-fit:cover;border-radius:9px;margin-bottom:12px">` : ''}
+        <h3 style="font-size:15px;font-weight:700;margin-bottom:6px">${p.title}</h3>
+        <p style="font-size:13px;color:var(--t2);line-height:1.7">${p.content}</p>
+        <div style="font-size:11px;color:var(--t3);margin-top:10px">${fDT(p.created_at)}</div>
+      </div>`).join('')}`;
+  } catch(e) { c.innerHTML = err(e); }
+}
+
+async function uSettings(c) {
+  let prof = {};
+  try { prof = await api('/user/profile',{role:'user'}); } catch(e){}
+  c.innerHTML = `<div class="g2">
+    <div class="card">
+      <div class="card-h"><div class="card-t">Profil</div></div>
+      <div class="fl"><label>To'liq ism</label><input class="fi" id="s-name" value="${prof.full_name||''}"></div>
+      <div class="fl"><label>Telefon</label><input class="fi" value="${prof.phone||''}" disabled style="opacity:.5"></div>
+      <div class="fl"><label>Email</label><input class="fi" id="s-email" type="email" value="${prof.email||''}"></div>
+      <button class="btn btn-p" onclick="saveProf()">Saqlash</button>
+    </div>
+    <div class="card">
+      <div class="card-h"><div class="card-t">Parolni o'zgartirish</div></div>
+      <div class="fl"><label>Eski parol</label><input class="fi" id="s-op" type="password"></div>
+      <div class="fl"><label>Yangi parol</label><input class="fi" id="s-np" type="password"></div>
+      <button class="btn btn-p" onclick="chgPass()">O'zgartirish</button>
+    </div>
+  </div>`;
+}
+
+async function saveProf() {
+  try {
+    await api('/user/profile',{method:'PUT',role:'user',body:{full_name:document.getElementById('s-name').value,email:document.getElementById('s-email').value}});
+    toast('Saqlandi','success');
+  } catch(e) { toast(e.message,'error'); }
+}
+async function chgPass() {
+  try {
+    await api('/user/change-password',{method:'PUT',role:'user',body:{old_password:document.getElementById('s-op').value,new_password:document.getElementById('s-np').value}});
+    toast('Parol o\'zgartirildi','success');
+    document.getElementById('s-op').value='';document.getElementById('s-np').value='';
+  } catch(e) { toast(e.message,'error'); }
+}
+
+// ── Register Modal ──────────────────────────────────────────
+function showRegModal(eid, title, price) {
+  oModal(`Ro'yxatdan o'tish`, `
+    <div class="al al-a" style="margin-bottom:14px">💡 To'lov chekini Telegram orqali yuboring yoki shu yerga yuklang: <a href="https://t.me/shuhrtvcc" target="_blank">@shuhrtvcc</a></div>
+    <div style="background:var(--bg3);border-radius:9px;padding:12px;margin-bottom:14px;font-size:13px">
+      <div><strong>Imtihon:</strong> ${title}</div>
+      <div style="margin-top:4px"><strong>Narx:</strong> ${fMon(price)}</div>
+    </div>
+    <div class="fl"><label>To'lov cheki (rasm)</label>
+      <div class="uz" id="pay-uz" onclick="document.getElementById('pay-f').click()">
+        <input type="file" id="pay-f" accept="image/*" onchange="prevPay(this)">
+        <div class="uz-ic">📷</div>
+        <div class="uz-t">Rasm yuklash uchun bosing</div>
+        <div class="uz-fn" id="pay-fn"></div>
+      </div>
+    </div>`,
+    `<button class="btn btn-o" onclick="cModal()">Bekor</button>
+     <button class="btn btn-p" onclick="doReg(${eid})">Ro'yxatdan o'tish</button>`
+  );
+}
+
+function prevPay(inp) {
+  const f = inp.files[0];
+  if(!f) return;
+  document.getElementById('pay-fn').textContent = '✅ '+f.name;
+  const r = new FileReader();
+  r.onload = e => {
+    const uz = document.getElementById('pay-uz');
+    uz.style.backgroundImage = `url(${e.target.result})`;
+    uz.style.backgroundSize = 'contain';
+    uz.style.backgroundRepeat = 'no-repeat';
+    uz.style.backgroundPosition = 'center';
+    uz.style.minHeight = '120px';
+  };
+  r.readAsDataURL(f);
+}
+
+async function doReg(eid) {
+  try {
+    const f = document.getElementById('pay-f').files[0];
+    const fd = new FormData();
+    fd.append('exam_id', eid);
+    if(f) fd.append('payment_check', f);
+    const r = await fetch('/api/user/register-exam',{method:'POST',headers:{Authorization:'Bearer '+T.user},body:fd});
+    const d = await r.json();
+    if(!r.ok) throw new Error(d.error);
+    cModal(); toast('Ro\'yxatdan o\'tdingiz! Admin tasdiqlashini kuting.','success');
+    uNav('mine');
+  } catch(e) { toast(e.message,'error'); }
+}
+
+// ═══════════════════════════════════════════════════
+// TEST STATUS & INTERFACE
+// ═══════════════════════════════════════════════════
+async function checkTest(eid) {
+  try {
+    const d = await api(`/user/test-status/${eid}`,{role:'user'});
+    if(d.status==='waiting') showCountdown(d.starts_at, eid);
+    else if(d.status==='completed') showDone();
+    else if(d.status==='active') launchTest(d.session, d.test, eid);
+  } catch(e) { toast(e.message,'error'); }
+}
+
+// ── Countdown ───────────────────────────────────────
+function showCountdown(startsAt, eid) {
+  goPage('p-test');
+  const w = document.getElementById('test-wrap');
+  w.innerHTML = `
+    <div class="center-screen">
+      <div class="cs-box">
+        <span class="icon">⏰</span>
+        <h2>Test boshlanishini kuting</h2>
+        <p>Test belgilangan vaqtda avtomatik boshlanadi</p>
+        <div class="big-time" id="cd-time">--:--:--</div>
+        <p style="color:var(--t3);font-size:12px;margin-bottom:20px">Ushbu sahifani yopmang</p>
+        <button class="btn btn-o" onclick="goPage('p-user');uNav('mine')">← Orqaga</button>
+      </div>
+    </div>`;
+  let iv = setInterval(()=>{
+    const ms = new Date(startsAt)-new Date();
+    if(ms<=0){clearInterval(iv);checkTest(eid);return;}
+    const h=Math.floor(ms/3600000),m=Math.floor((ms%3600000)/60000),s=Math.floor((ms%60000)/1000);
+    const el=document.getElementById('cd-time');
+    if(el) el.textContent=`${pad(h)}:${pad(m)}:${pad(s)}`;
+    else clearInterval(iv);
+  },1000);
+}
+
+// ── Launch Test ──────────────────────────────────────
+function launchTest(sess, test, eid) {
+  if(!test){toast('Test fayllari yuklanmagan. Admin bilan bog\'laning.','error');return;}
+  goPage('p-test');
+  const sec = sess.current_section;
+  const sts = sess.section_status;
+  if(sec==='break1') showBreak(1, sess, eid);
+  else if(sec==='break2') showBreak(2, sess, eid);
+  else if(sec==='completed') showDone();
+  else if(sec==='listening') renderListening(sess,test,eid);
+  else if(sec==='reading') renderReading(sess,test,eid);
+  else if(sec==='writing') renderWriting(sess,test,eid);
+  else renderListening(sess,test,eid);
+}
+
+// ── Header builder ───────────────────────────────────
+function testHeader(sec, eid, dur, onEnd) {
+  const secs = ['listening','break1','reading','break2','writing'];
+  const si = secs.indexOf(sec);
+  const labels = {listening:'🎧 Listening',break1:'☕ Break',reading:'📖 Reading',break2:'☕ Break',writing:'✍️ Writing'};
+  return `
+    <div class="test-hdr">
+      <div class="test-hdr-l">
+        <button class="btn btn-o btn-sm" onclick="if(confirm('Testni tark etasizmi?')){clearInterval(timerID);goPage('p-user')}">✕</button>
+        <div class="test-secs">
+          ${secs.filter(s=>!s.startsWith('break')).map((s,i)=>{
+            const done = i<secs.filter(ss=>!ss.startsWith('break')).indexOf(sec.replace('break','').trim());
+            const act  = s===sec;
+            return `<div class="test-sec ${act?'act':done?'done':'wait'}">${['🎧','📖','✍️'][i]} ${['L','R','W'][i]}</div>`;
+          }).join('<span style="color:var(--t3);padding:0 2px">›</span>')}
+        </div>
+      </div>
+      <div class="test-hdr-c">
+        <div class="timer" id="t-clk">${pad(Math.floor(dur/60))}:00</div>
+      </div>
+    </div>`;
+}
+
+// ── Listening ────────────────────────────────────────
+function renderListening(sess,test,eid) {
+  const w = document.getElementById('test-wrap');
+  const dur = (test.listening_duration||40)*60;
+  w.innerHTML = `
+    ${testHeader('listening',eid,dur)}
+    <div class="test-body" style="flex-direction:column;overflow-y:auto;gap:0">
+      ${test.listening_audio?`
+        <div style="background:var(--card);border-bottom:1px solid var(--border);padding:12px 20px">
+          <audio controls style="width:100%;border-radius:8px;height:40px" src="${test.listening_audio}"></audio>
+        </div>`:'' }
+      <div style="flex:1;min-height:500px;padding:${test.listening_file?'0':'20px'}">
+        ${test.listening_file
+          ? `<iframe src="${test.listening_file}" style="width:100%;height:100%;min-height:600px;border:none;display:block"></iframe>`
+          : `<div class="es"><div class="ei">📄</div><p>Listening fayli yuklanmagan</p></div>`}
+      </div>
+    </div>
+    <div style="background:var(--card);border-top:1px solid var(--border);padding:12px 20px;display:flex;justify-content:flex-end">
+      <button class="btn btn-g" onclick="finSec('listening',${eid})">Tugatish → Break</button>
+    </div>`;
+  startTimer(dur, ()=>finSec('listening',eid));
+}
+
+// ── Reading ──────────────────────────────────────────
+function renderReading(sess,test,eid) {
+  const w = document.getElementById('test-wrap');
+  const dur = (test.reading_duration||60)*60;
+  w.innerHTML = `
+    ${testHeader('reading',eid,dur)}
+    <div class="test-body">
+      ${test.reading_file
+        ? `<iframe src="${test.reading_file}" style="width:100%;height:100%;border:none;display:block;flex:1"></iframe>`
+        : `<div class="es" style="width:100%"><div class="ei">📄</div><p>Reading fayli yuklanmagan</p></div>`}
+    </div>
+    <div style="background:var(--card);border-top:1px solid var(--border);padding:12px 20px;display:flex;justify-content:flex-end">
+      <button class="btn btn-g" onclick="finSec('reading',${eid})">Tugatish → Break</button>
+    </div>`;
+  startTimer(dur, ()=>finSec('reading',eid));
+}
+
+// ── Writing ──────────────────────────────────────────
+function renderWriting(sess,test,eid) {
+  const w = document.getElementById('test-wrap');
+  const dur = (test.writing_duration||60)*60;
+  w.innerHTML = `
+    ${testHeader('writing',eid,dur)}
+    <div class="test-writing">
+      <!-- TASK 1 -->
+      <div class="task-box">
+        <div class="task-title">Task 1</div>
+        ${test.writing_task1_image?`
+          <div class="task-img-wrap">
+            <img src="${test.writing_task1_image}" alt="Task 1 image" onclick="showImg('${test.writing_task1_image}')">
+          </div>`:'' }
+        ${test.writing_task1_topic?`<div class="task-prompt">${test.writing_task1_topic}</div>`:''}
+        <textarea class="task-ta" id="ta1" placeholder="Task 1 javobini shu yerga yozing..." oninput="wc1()"></textarea>
+        <div class="wc">So'zlar: <strong id="wc1-n">0</strong> / Minimal: 150</div>
+      </div>
+      <!-- TASK 2 -->
+      <div class="task-box">
+        <div class="task-title">Task 2</div>
+        ${test.writing_task2_topic?`<div class="task-prompt">${test.writing_task2_topic}</div>`:''}
+        <textarea class="task-ta" id="ta2" placeholder="Task 2 javobini shu yerga yozing..." style="min-height:200px" oninput="wc2()"></textarea>
+        <div class="wc">So'zlar: <strong id="wc2-n">0</strong> / Minimal: 250</div>
+      </div>
+      <div style="display:flex;justify-content:flex-end;padding-bottom:8px">
+        <button class="btn btn-g" onclick="submitWriting(${eid})">Yuborish ✓</button>
+      </div>
+    </div>`;
+  startTimer(dur, ()=>submitWriting(eid));
+}
+
+function wc1(){const v=document.getElementById('ta1').value.trim().split(/\s+/).filter(Boolean).length;document.getElementById('wc1-n').textContent=v;}
+function wc2(){const v=document.getElementById('ta2').value.trim().split(/\s+/).filter(Boolean).length;document.getElementById('wc2-n').textContent=v;}
+
+function showImg(src) {
+  const o = document.createElement('div');
+  o.className='ip-ov';o.innerHTML=`<img src="${src}">`;o.onclick=()=>o.remove();
+  document.body.appendChild(o);
+}
+
+// ── Break Screen ─────────────────────────────────────
+function showBreak(breakNum, sess, eid) {
+  clearInterval(timerID);
+  const isB1 = breakNum===1;
+  const nextSec = isB1 ? 'Reading' : 'Writing';
+  const action  = isB1 ? 'start_reading' : 'start_writing';
+  const startTs = isB1 ? sess.break1_start : sess.break2_start;
+
+  // Remaining break time based on when break started
+  const BREAK_DUR = 5 * 60;
+  function getLeft() {
+    if(startTs) {
+      const elapsed = Math.floor((Date.now() - new Date(startTs).getTime()) / 1000);
+      return Math.max(0, BREAK_DUR - elapsed);
+    }
+    return BREAK_DUR;
+  }
+
+  const w = document.getElementById('test-wrap');
+  w.innerHTML = `
+    <div class="center-screen">
+      <div class="cs-box">
+        <span class="icon">☕</span>
+        <h2>5 daqiqa tanaffus</h2>
+        <p>${isB1?'Listening tugadi.':'Reading tugadi.'} ${nextSec} boshlanish oldidan dam oling.</p>
+        <div class="big-time green" id="br-time">5:00</div>
+        <div class="prog-dots">
+          <div class="prog-dot done"></div>
+          ${isB1?'':'<div class="prog-dot done"></div>'}
+          <div class="prog-dot act"></div>
+          ${isB1?'<div class="prog-dot"></div>':''}
+        </div>
+        <p style="color:var(--t3);font-size:12px;margin-bottom:16px">Keyingi: <strong style="color:var(--text)">${nextSec}</strong> — avtomatik boshlanadi</p>
+        <button class="btn btn-p" onclick="startNext('${action}',${eid},'${isB1?'reading':'writing'}')">Erta boshlash → ${nextSec}</button>
+      </div>
+    </div>`;
+
+  let left = getLeft();
+  function upd() {
+    const el = document.getElementById('br-time');
+    if(!el) { clearInterval(timerID); return; }
+    if(left<=0) {
+      clearInterval(timerID);
+      startNext(action, eid, isB1?'reading':'writing');
+      return;
+    }
+    el.textContent = `${pad(Math.floor(left/60))}:${pad(left%60)}`;
+    if(left<=60) el.classList.remove('green');
+    left--;
+  }
+  upd();
+  timerID = setInterval(upd, 1000);
+}
+
+async function startNext(action, eid, section) {
+  clearInterval(timerID);
+  try {
+    await api('/user/submit-section',{method:'POST',role:'user',body:{exam_id:eid,section,action}});
+    const d = await api(`/user/test-status/${eid}`,{role:'user'});
+    if(d.status==='active') launchTest(d.session, d.test, eid);
+  } catch(e) { toast(e.message,'error'); }
+}
+
+async function finSec(section, eid) {
+  if(!confirm(`${section.toUpperCase()} qismini tugatmoqchimisiz?`)) return;
+  clearInterval(timerID);
+  try {
+    await api('/user/submit-section',{method:'POST',role:'user',body:{exam_id:eid,section,action:`complete_${section}`}});
+    // refresh test status to get updated session
+    const d = await api(`/user/test-status/${eid}`,{role:'user'});
+    if(d.session?.current_section==='break1') showBreak(1,d.session,eid);
+    else if(d.session?.current_section==='break2') showBreak(2,d.session,eid);
+    else checkTest(eid);
+  } catch(e) { toast(e.message,'error'); }
+}
+
+async function submitWriting(eid) {
+  const t1 = document.getElementById('ta1')?.value||'';
+  const t2 = document.getElementById('ta2')?.value||'';
+  if(!t1.trim()&&!t2.trim()) { if(!confirm('Javoblar bo\'sh. Yuborasizmi?')) return; }
+  clearInterval(timerID);
+  try {
+    await api('/user/submit-section',{method:'POST',role:'user',body:{
+      exam_id:eid, section:'writing', action:'complete_writing',
+      answer_data:JSON.stringify({task1:t1,task2:t2})
+    }});
+    showDone();
+  } catch(e) { toast(e.message,'error'); }
+}
+
+function showDone() {
+  clearInterval(timerID);
+  const w = document.getElementById('test-wrap');
+  w.innerHTML = `
+    <div class="center-screen">
+      <div class="cs-box">
+        <span class="icon">🎉</span>
+        <h2>Imtihon yakunlandi!</h2>
+        <p>Barcha qismlarni muvaffaqiyatli topshirdingiz. Natijalar tez orada e'lon qilinadi.</p>
+        <div class="prog-dots" style="margin:20px 0">
+          <div class="prog-dot done"></div>
+          <div class="prog-dot done"></div>
+          <div class="prog-dot done"></div>
+        </div>
+        <button class="btn btn-p" onclick="goPage('p-user');uNav('results')">Natijalarga o'tish →</button>
+      </div>
+    </div>`;
+}
+
+// ── Timer ────────────────────────────────────────────
+function startTimer(secs, onEnd) {
+  clearInterval(timerID);
+  let left = secs;
+  function upd() {
+    const el = document.getElementById('t-clk');
+    if(!el) { clearInterval(timerID); return; }
+    const m=Math.floor(left/60), s=left%60;
+    el.textContent = `${pad(m)}:${pad(s)}`;
+    el.className = 'timer' + (left<=300?' red':'');
+    if(left<=0) { clearInterval(timerID); onEnd(); return; }
+    left--;
+  }
+  upd();
+  timerID = setInterval(upd,1000);
+}
+
+function pad(n) { return String(n).padStart(2,'0'); }
+
+// ═══════════════════════════════════════════════════
+// ADMIN AUTH
+// ═══════════════════════════════════════════════════
+async function aLogin() {
+  const username = document.getElementById('a-user').value.trim();
+  const password = document.getElementById('a-pass').value;
+  if (!username || !password) { toast('Login va parol kiriting', 'error'); return; }
+
+  const btn = document.querySelector('#p-aauth .btn-w');
+  if (btn) { btn.disabled = true; btn.textContent = 'Kiring...'; }
+
+  try {
+    const d = await api('/auth/admin/login', {method:'POST', body:{ username, password }});
+    T.admin = d.token;
+    localStorage.setItem('cdi_admin', d.token);
+    document.getElementById('a-nm').textContent = d.admin.full_name || d.admin.username;
+    goPage('p-admin');
+    aNav('dash');
+    loadAPendCnt();
+  } catch(e) {
+    toast(e.message, 'error');
+    if (btn) { btn.disabled = false; btn.textContent = 'Kirish'; }
+  }
+}
+
+// ═══════════════════════════════════════════════════
+// ADMIN PANEL
+// ═══════════════════════════════════════════════════
+const A_TITLES = {dash:'Dashboard',pays:'To\'lovlar',users:'Foydalanuvchilar',edates:'Exam Dates',upload:'Test Yuklash',results:'Natijalar',live:'Live Monitor',posts:'Postlar'};
+
+function aNav(s) {
+  navig('admin',s);
+  document.getElementById('a-ptitle').textContent = A_TITLES[s]||s;
+  if(monID) { clearInterval(monID); monID=null; }
+  const c = document.getElementById('a-content');
+  ({dash:aDash,pays:aPays,users:aUsers,edates:aEdates,upload:aUpload,results:aResults,live:aLive,posts:aPosts})[s]?.(c);
+}
+
+async function loadAPendCnt() {
+  try {
+    const ps = await api('/admin/payments?status=pending',{role:'admin'});
+    const el = document.getElementById('a-pnb');
+    if(ps.length>0){el.textContent=ps.length;el.classList.remove('hidden');}
+    else el.classList.add('hidden');
+  } catch(e){}
+}
+
+async function aDash(c) {
+  c.innerHTML = loading();
+  try {
+    const [users,pays,exams] = await Promise.all([
+      api('/admin/users',{role:'admin'}),
+      api('/admin/payments',{role:'admin'}),
+      api('/admin/exam-dates',{role:'admin'})
+    ]);
+    const pend = pays.filter(p=>p.status==='pending').length;
+    const rev  = pays.filter(p=>p.status==='approved').reduce((s,p)=>s+p.amount,0);
+    c.innerHTML = `
+      <div class="g4" style="margin-bottom:20px">
+        <div class="sc"><div class="si bg-a tc-a">👥</div><div class="sv">${users.length}</div><div class="sl">Foydalanuvchilar</div></div>
+        <div class="sc"><div class="si bg-g tc-g">📅</div><div class="sv">${exams.length}</div><div class="sl">Imtihonlar</div></div>
+        <div class="sc"><div class="si bg-y tc-y">⏳</div><div class="sv">${pend}</div><div class="sl">Kutilayotgan to'lovlar</div></div>
+        <div class="sc"><div class="si bg-g tc-g">💰</div><div class="sv">${(rev/1000000).toFixed(1)}M</div><div class="sl">Daromad (UZS)</div></div>
+      </div>
+      <div class="g2">
+        <div class="card">
+          <div class="card-h"><div class="card-t">Kutilayotgan to'lovlar</div><button class="btn btn-p btn-sm" onclick="aNav('pays')">Barchasi</button></div>
+          ${pays.filter(p=>p.status==='pending').slice(0,5).map(p=>`
+            <div style="display:flex;align-items:center;justify-content:space-between;padding:10px 0;border-bottom:1px solid var(--border)">
+              <div><div style="font-weight:600;font-size:13px">${p.full_name}</div><div style="font-size:12px;color:var(--t2)">${p.exam_title}</div></div>
+              <div style="display:flex;gap:6px;align-items:center">
+                <span style="font-size:13px;font-weight:700">${fMon(p.amount)}</span>
+                <button class="btn btn-g btn-sm" onclick="approvePay(${p.id})">✅</button>
+                <button class="btn btn-r btn-sm" onclick="rejectPay(${p.id})">❌</button>
+              </div>
+            </div>`).join('') || '<div class="es" style="padding:16px"><p>Kutilayotgan to\'lov yo\'q</p></div>'}
+        </div>
+        <div class="card">
+          <div class="card-h"><div class="card-t">So'nggi ro'yxatlar</div></div>
+          ${users.slice(0,6).map(u=>`
+            <div style="display:flex;align-items:center;gap:9px;padding:8px 0;border-bottom:1px solid var(--border)">
+              <div class="ua" style="width:30px;height:30px;font-size:12px">${(u.full_name||u.phone)[0].toUpperCase()}</div>
+              <div style="flex:1;min-width:0"><div style="font-size:13px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${u.full_name}</div><div style="font-size:11px;color:var(--t3)">${u.phone}</div></div>
+              <span style="font-size:11px;color:var(--t3);flex-shrink:0">${fDate(u.created_at)}</span>
+            </div>`).join('')}
+        </div>
+      </div>`;
+  } catch(e) { c.innerHTML = err(e); }
+}
+
+async function aPays(c) {
+  c.innerHTML = loading();
+  try {
+    const pays = await api('/admin/payments',{role:'admin'});
+    c.innerHTML = `
+      <div class="card" style="margin-bottom:14px;padding:12px 16px">
+        <div style="display:flex;gap:6px;flex-wrap:wrap">
+          <button class="btn btn-o btn-sm" onclick="fpay('all')">Barchasi (${pays.length})</button>
+          <button class="btn btn-y btn-sm" onclick="fpay('pending')">Kutilmoqda (${pays.filter(p=>p.status==='pending').length})</button>
+          <button class="btn btn-g btn-sm" onclick="fpay('approved')">Tasdiqlangan (${pays.filter(p=>p.status==='approved').length})</button>
+          <button class="btn btn-r btn-sm" onclick="fpay('rejected')">Rad etilgan (${pays.filter(p=>p.status==='rejected').length})</button>
+        </div>
+      </div>
+      <div class="tw"><table id="pay-tbl">
+        <thead><tr><th>#</th><th>Foydalanuvchi</th><th>Imtihon</th><th>Summa</th><th>Chek</th><th>Holat</th><th>Sana</th><th>Amal</th></tr></thead>
+        <tbody>${pays.map(p=>`<tr data-st="${p.status}">
+          <td style="color:var(--t3)">${p.id}</td>
+          <td><div style="font-weight:600">${p.full_name}</div><div style="font-size:11px;color:var(--t3)">${p.phone}</div></td>
+          <td><div style="font-size:13px">${p.exam_title}</div><div style="font-size:11px;color:var(--t3)">${p.exam_date}</div></td>
+          <td><strong>${fMon(p.amount)}</strong></td>
+          <td>${p.check_image?`<img src="${p.check_image}" class="pay-img" onclick="prevImg('${p.check_image}')">` : '—'}</td>
+          <td>${bBadge(p.status)}</td>
+          <td style="font-size:11px;color:var(--t3)">${fDT(p.created_at)}</td>
+          <td>${p.status==='pending'?`<div style="display:flex;gap:4px"><button class="btn btn-g btn-sm" onclick="approvePay(${p.id})">✅ Tasdiqlash</button><button class="btn btn-r btn-sm" onclick="rejectPay(${p.id})">❌</button></div>`:'—'}</td>
+        </tr>`).join('')}</tbody>
+      </table></div>`;
+  } catch(e) { c.innerHTML = err(e); }
+}
+function fpay(s) {
+  document.querySelectorAll('#pay-tbl tbody tr').forEach(r=>{r.style.display=(s==='all'||r.dataset.st===s)?'':'none';});
+}
+
+function prevImg(src) {
+  const o=document.createElement('div');o.className='ip-ov';o.innerHTML=`<img src="${src}">`;o.onclick=()=>o.remove();document.body.appendChild(o);
+}
+
+async function approvePay(id) {
+  if(!confirm('To\'lovni tasdiqlaysizmi?')) return;
+  try {
+    await api(`/admin/payments/${id}/approve`,{method:'PUT',role:'admin'});
+    toast('To\'lov tasdiqlandi','success');
+    aNav('pays'); loadAPendCnt();
+  } catch(e) { toast(e.message,'error'); }
+}
+async function rejectPay(id) {
+  const reason = prompt('Rad etish sababi (ixtiyoriy):');
+  if(reason===null) return;
+  try {
+    await api(`/admin/payments/${id}/reject`,{method:'PUT',role:'admin',body:{reason}});
+    toast('Rad etildi','info'); aNav('pays'); loadAPendCnt();
+  } catch(e) { toast(e.message,'error'); }
+}
+
+async function aUsers(c) {
+  c.innerHTML = loading();
+  try {
+    const us = await api('/admin/users',{role:'admin'});
+    c.innerHTML = `<div class="tw"><table>
+      <thead><tr><th>#</th><th>Ism</th><th>Telefon</th><th>Email</th><th>Imtihonlar</th><th>Holat</th><th>Sana</th><th>Amal</th></tr></thead>
+      <tbody>${us.map(u=>`<tr>
+        <td style="color:var(--t3)">${u.id}</td>
+        <td><strong>${u.full_name}</strong></td>
+        <td>${u.phone}</td><td style="color:var(--t2)">${u.email||'—'}</td>
+        <td><span class="bd bd-a">${u.total_exams}</span></td>
+        <td>${u.is_active?'<span class="bd bd-g">Faol</span>':'<span class="bd bd-r">Bloklangan</span>'}</td>
+        <td style="font-size:11px;color:var(--t3)">${fDate(u.created_at)}</td>
+        <td><button class="btn ${u.is_active?'btn-r':'btn-g'} btn-sm" onclick="togUser(${u.id})">${u.is_active?'Bloklash':'Ochish'}</button></td>
+      </tr>`).join('')}</tbody></table></div>`;
+  } catch(e) { c.innerHTML = err(e); }
+}
+async function togUser(id) {
+  try { await api(`/admin/users/${id}/toggle`,{method:'PUT',role:'admin'}); toast('O\'zgartirildi','success'); aNav('users'); } catch(e) { toast(e.message,'error'); }
+}
+
+async function aEdates(c) {
+  c.innerHTML = loading();
+  try {
+    const ex = await api('/admin/exam-dates',{role:'admin'});
+    c.innerHTML = `
+      <div style="margin-bottom:14px"><button class="btn btn-p" onclick="showExamMod()">+ Yangi imtihon</button></div>
+      <div class="tw"><table>
+        <thead><tr><th>Sarlavha</th><th>Sana</th><th>Vaqt</th><th>Narx</th><th>Max</th><th>Jami</th><th>Tasdiql.</th><th>Holat</th><th>Amal</th></tr></thead>
+        <tbody>${ex.map(e=>`<tr>
+          <td><strong>${e.title}</strong></td>
+          <td>${e.exam_date}</td><td>${e.exam_time}</td>
+          <td>${fMon(e.price)}</td><td>${e.max_students}</td>
+          <td><span class="bd bd-a">${e.total_registrations}</span></td>
+          <td><span class="bd bd-g">${e.approved_count}</span></td>
+          <td>${e.is_active?'<span class="bd bd-g">Faol</span>':'<span class="bd bd-x">O\'chirilgan</span>'}</td>
+          <td><div style="display:flex;gap:4px">
+            <button class="btn btn-o btn-sm" onclick="editEx(${e.id})">✏️</button>
+            <button class="btn btn-r btn-sm" onclick="delEx(${e.id})">🗑️</button>
+          </div></td>
+        </tr>`).join('')}</tbody>
+      </table></div>`;
+  } catch(e) { c.innerHTML = err(e); }
+}
+
+function showExamMod(ex=null) {
+  const ie = !!ex;
+  oModal(ie?'Imtihonni tahrirlash':'Yangi imtihon',`
+    <div class="fl"><label>Sarlavha</label><input class="fi" id="ex-t" value="${ex?.title||''}" placeholder="IELTS Mock Test - March 2024"></div>
+    <div class="g2"><div class="fl"><label>Sana</label><input class="fi" type="date" id="ex-d" value="${ex?.exam_date||''}"></div><div class="fl"><label>Vaqt</label><input class="fi" type="time" id="ex-tm" value="${ex?.exam_time||'08:00'}"></div></div>
+    <div class="g2"><div class="fl"><label>Narx (UZS)</label><input class="fi" type="number" id="ex-p" value="${ex?.price||''}" placeholder="150000"></div><div class="fl"><label>Max talabalar</label><input class="fi" type="number" id="ex-m" value="${ex?.max_students||50}"></div></div>
+    <div class="fl"><label>Tavsif</label><textarea class="fi" id="ex-desc">${ex?.description||''}</textarea></div>`,
+    `<button class="btn btn-o" onclick="cModal()">Bekor</button>
+     <button class="btn btn-p" onclick="${ie?`updEx(${ex.id})`:'addEx()'}">Saqlash</button>`
+  );
+}
+
+async function addEx() {
+  try {
+    await api('/admin/exam-dates',{method:'POST',role:'admin',body:{title:document.getElementById('ex-t').value,exam_date:document.getElementById('ex-d').value,exam_time:document.getElementById('ex-tm').value,price:document.getElementById('ex-p').value,max_students:document.getElementById('ex-m').value,description:document.getElementById('ex-desc').value}});
+    cModal();toast('Qo\'shildi','success');aNav('edates');
+  } catch(e){toast(e.message,'error');}
+}
+async function editEx(id) {
+  try{const ex=await api('/admin/exam-dates',{role:'admin'});const e=ex.find(x=>x.id===id);if(e)showExamMod(e);}catch(e){toast(e.message,'error');}
+}
+async function updEx(id) {
+  try{await api(`/admin/exam-dates/${id}`,{method:'PUT',role:'admin',body:{title:document.getElementById('ex-t').value,exam_date:document.getElementById('ex-d').value,exam_time:document.getElementById('ex-tm').value,price:document.getElementById('ex-p').value,max_students:document.getElementById('ex-m').value,description:document.getElementById('ex-desc').value,is_active:1}});cModal();toast('Yangilandi','success');aNav('edates');}catch(e){toast(e.message,'error');}
+}
+async function delEx(id){if(!confirm('O\'chirishni tasdiqlaysizmi?'))return;try{await api(`/admin/exam-dates/${id}`,{method:'DELETE',role:'admin'});toast('O\'chirildi','success');aNav('edates');}catch(e){toast(e.message,'error');}}
+
+async function aUpload(c) {
+  const ex = await api('/admin/exam-dates',{role:'admin'}).catch(()=>[]);
+  c.innerHTML = `<div class="card">
+    <div class="card-h"><div class="card-t">📤 Test Fayllari Yuklash</div></div>
+    <div class="fl"><label>Imtihon tanlang</label>
+      <select class="fi" id="up-eid"><option value="">— Tanlang —</option>${ex.map(e=>`<option value="${e.id}">${e.title} (${e.exam_date})</option>`).join('')}</select>
+    </div>
+    <div class="div"></div>
+    <div class="g2">
+      <div>
+        <div style="font-size:13px;font-weight:700;color:var(--a);margin-bottom:12px">🎧 Listening</div>
+        <div class="fl"><label>Listening fayli (PDF)</label>
+          <div class="uz" id="lf-uz" onclick="document.getElementById('lf-f').click()">
+            <input type="file" id="lf-f" accept=".pdf" onchange="uzSel(this,'lf-uz','lf-fn')">
+            <div class="uz-ic">📄</div><div class="uz-t">PDF fayl yuklash</div><div class="uz-fn" id="lf-fn"></div>
+          </div>
+        </div>
+        <div class="fl"><label>Audio (MP3/WAV)</label>
+          <div class="uz" id="af-uz" onclick="document.getElementById('af-f').click()">
+            <input type="file" id="af-f" accept="audio/*" onchange="uzSel(this,'af-uz','af-fn')">
+            <div class="uz-ic">🎵</div><div class="uz-t">Audio fayl yuklash</div><div class="uz-fn" id="af-fn"></div>
+          </div>
+        </div>
+        <div class="fl"><label>Davomiyligi (daqiqa)</label><input class="fi" type="number" id="up-ld" value="40"></div>
+      </div>
+      <div>
+        <div style="font-size:13px;font-weight:700;color:var(--a2);margin-bottom:12px">📖 Reading</div>
+        <div class="fl"><label>Reading fayli (PDF)</label>
+          <div class="uz" id="rf-uz" onclick="document.getElementById('rf-f').click()">
+            <input type="file" id="rf-f" accept=".pdf" onchange="uzSel(this,'rf-uz','rf-fn')">
+            <div class="uz-ic">📄</div><div class="uz-t">PDF fayl yuklash</div><div class="uz-fn" id="rf-fn"></div>
+          </div>
+        </div>
+        <div class="fl"><label>Davomiyligi (daqiqa)</label><input class="fi" type="number" id="up-rd" value="60"></div>
+      </div>
+    </div>
+    <div class="div"></div>
+    <div style="font-size:13px;font-weight:700;color:var(--g);margin-bottom:12px">✍️ Writing</div>
+    <div class="g2">
+      <div class="fl"><label>Task 1 — Rasm (JPG/PNG)</label>
+        <div class="uz" id="wi-uz" onclick="document.getElementById('wi-f').click()">
+          <input type="file" id="wi-f" accept="image/*" onchange="uzSel(this,'wi-uz','wi-fn');prevTaskImg(this)">
+          <div class="uz-ic">🖼️</div><div class="uz-t">Rasm yuklash</div><div class="uz-fn" id="wi-fn"></div>
+        </div>
+        <img id="wi-prev" style="display:none;max-height:120px;margin-top:8px;border-radius:8px;border:1px solid var(--border)">
+      </div>
+      <div class="fl"><label>Writing davomiyligi (daqiqa)</label><input class="fi" type="number" id="up-wd" value="60"></div>
+    </div>
+    <div class="fl"><label>Task 1 mavzu</label><textarea class="fi" id="up-t1" placeholder="Describe the chart/graph..."></textarea></div>
+    <div class="fl"><label>Task 2 mavzu</label><textarea class="fi" id="up-t2" placeholder="Some people think that..."></textarea></div>
+    <button class="btn btn-p" id="up-btn" onclick="doUpload()" style="margin-top:6px">📤 Yuklash</button>
+  </div>`;
+}
+
+function uzSel(inp,uzId,fnId) {
+  const f=inp.files[0];if(!f)return;
+  document.getElementById(fnId).textContent='✅ '+f.name;
+  document.getElementById(uzId).style.borderColor='var(--g)';
+}
+function prevTaskImg(inp) {
+  const f=inp.files[0];if(!f)return;
+  const r=new FileReader();r.onload=e=>{const el=document.getElementById('wi-prev');el.src=e.target.result;el.style.display='block';};r.readAsDataURL(f);
+}
+
+async function doUpload() {
+  const eid = document.getElementById('up-eid').value;
+  if(!eid){toast('Imtihon tanlang','error');return;}
+  const btn = document.getElementById('up-btn');
+  btn.disabled=true;btn.textContent='⏳ Yuklanmoqda...';
+  try {
+    const fd=new FormData();
+    const lf=document.getElementById('lf-f').files[0];
+    const af=document.getElementById('af-f').files[0];
+    const rf=document.getElementById('rf-f').files[0];
+    const wi=document.getElementById('wi-f').files[0];
+    if(lf)fd.append('listening_file',lf);
+    if(af)fd.append('audio',af);
+    if(rf)fd.append('reading_file',rf);
+    if(wi)fd.append('task1_image',wi);
+    fd.append('writing_task1_topic',document.getElementById('up-t1').value);
+    fd.append('writing_task2_topic',document.getElementById('up-t2').value);
+    fd.append('listening_duration',document.getElementById('up-ld').value);
+    fd.append('reading_duration',document.getElementById('up-rd').value);
+    fd.append('writing_duration',document.getElementById('up-wd').value);
+    const r=await fetch(`/api/admin/upload-test/${eid}`,{method:'POST',headers:{Authorization:'Bearer '+T.admin},body:fd});
+    const d=await r.json();
+    if(!r.ok)throw new Error(d.error);
+    toast('Test fayllari yuklandi!','success');
+  } catch(e){toast(e.message,'error');}
+  finally{btn.disabled=false;btn.textContent='📤 Yuklash';}
+}
+
+async function aResults(c) {
+  c.innerHTML = loading();
+  try {
+    const [ress,us,ex]= await Promise.all([
+      api('/admin/results',{role:'admin'}),
+      api('/admin/users',{role:'admin'}),
+      api('/admin/exam-dates',{role:'admin'})
+    ]);
+    c.innerHTML=`
+      <div style="margin-bottom:14px"><button class="btn btn-p" onclick="showResMod()">+ Natija qo'shish</button></div>
+      <div class="tw"><table>
+        <thead><tr><th>Foydalanuvchi</th><th>Imtihon</th><th>L</th><th>R</th><th>W</th><th>Overall</th><th>Holat</th><th>Amal</th></tr></thead>
+        <tbody>${ress.map(r=>`<tr>
+          <td><div style="font-weight:600">${r.full_name}</div><div style="font-size:11px;color:var(--t3)">${r.phone}</div></td>
+          <td><div>${r.exam_title}</div><div style="font-size:11px;color:var(--t3)">${r.exam_date}</div></td>
+          <td>${r.listening_score||'—'}</td><td>${r.reading_score||'—'}</td><td>${r.writing_score||'—'}</td>
+          <td><div class="bs" style="width:38px;height:38px;font-size:14px">${r.overall_score||'—'}</div></td>
+          <td>${r.is_published?'<span class="bd bd-g">E\'lon qilindi</span>':'<span class="bd bd-y">Yashirin</span>'}</td>
+          <td>${!r.is_published?`<button class="btn btn-g btn-sm" onclick="pubRes(${r.id})">E'lon qilish</button>`:'—'}</td>
+        </tr>`).join('')}</tbody>
+      </table></div>`;
+    window._resUsers=us;window._resExams=ex;
+  } catch(e){c.innerHTML=err(e);}
+}
+
+function showResMod() {
+  const us=window._resUsers||[];const ex=window._resExams||[];
+  oModal('Natija qo\'shish',`
+    <div class="fl"><label>Foydalanuvchi</label><select class="fi" id="rs-u">${us.map(u=>`<option value="${u.id}">${u.full_name} (${u.phone})</option>`).join('')}</select></div>
+    <div class="fl"><label>Imtihon</label><select class="fi" id="rs-e">${ex.map(e=>`<option value="${e.id}">${e.title} (${e.exam_date})</option>`).join('')}</select></div>
+    <div class="g2"><div class="fl"><label>Listening</label><input class="fi" type="number" id="rs-l" step=".5" min="0" max="9" placeholder="7.0"></div><div class="fl"><label>Reading</label><input class="fi" type="number" id="rs-r" step=".5" min="0" max="9" placeholder="7.0"></div></div>
+    <div class="fl"><label>Writing</label><input class="fi" type="number" id="rs-w" step=".5" min="0" max="9" placeholder="6.5"></div>
+    <div class="fl"><label>Izoh (ixtiyoriy)</label><textarea class="fi" id="rs-fb" placeholder="Feedback..."></textarea></div>`,
+    `<button class="btn btn-o" onclick="cModal()">Bekor</button><button class="btn btn-p" onclick="addRes()">Saqlash</button>`
+  );
+}
+async function addRes(){
+  try{await api('/admin/results',{method:'POST',role:'admin',body:{user_id:document.getElementById('rs-u').value,exam_id:document.getElementById('rs-e').value,listening_score:document.getElementById('rs-l').value,reading_score:document.getElementById('rs-r').value,writing_score:document.getElementById('rs-w').value,feedback:document.getElementById('rs-fb').value}});cModal();toast('Natija saqlandi','success');aNav('results');}catch(e){toast(e.message,'error');}
+}
+async function pubRes(id){
+  try{await api(`/admin/results/${id}/publish`,{method:'PUT',role:'admin'});toast('E\'lon qilindi','success');aNav('results');}catch(e){toast(e.message,'error');}
+}
+
+function aLive(c) {
+  c.innerHTML=`
+    <div class="card" style="margin-bottom:14px;padding:12px 16px">
+      <div style="display:flex;align-items:center;justify-content:space-between">
+        <div style="font-weight:700">📡 Live Monitor <span id="lv-cnt" class="bd bd-g" style="margin-left:8px">0 faol</span></div>
+        <button class="btn btn-o btn-sm" onclick="fetchLive()">🔄 Yangilash</button>
+      </div>
+    </div>
+    <div id="lv-grid" class="g2"></div>`;
+  fetchLive();
+  monID = setInterval(fetchLive, 12000);
+}
+
+async function fetchLive() {
+  try {
+    const sess = await api('/admin/live-monitor',{role:'admin'});
+    const el=document.getElementById('lv-cnt');if(el)el.textContent=sess.length+' faol';
+    const g=document.getElementById('lv-grid');if(!g)return;
+    if(!sess.length){g.innerHTML='<div class="es"><div class="ei">📡</div><p>Hozir hech kim test topshirmayapti</p></div>';return;}
+    g.innerHTML=sess.map(s=>`
+      <div class="mc">
+        <div style="display:flex;align-items:center;gap:9px;margin-bottom:12px">
+          <div class="ua" style="width:34px;height:34px;font-size:13px">${s.full_name[0]}</div>
+          <div style="flex:1"><div style="font-weight:700;font-size:13px">${s.full_name}</div><div style="font-size:11px;color:var(--t3)">${s.exam_title}</div></div>
+          <span class="bd bd-g" style="font-size:10px">● Live</span>
+        </div>
+        <div style="font-size:12px;color:var(--t2);margin-bottom:10px">Joriy qism: <strong style="color:var(--text)">${s.current_section?.toUpperCase()}</strong></div>
+        ${['Listening','Reading','Writing'].map((n,i)=>`
+          <div style="margin-bottom:6px">
+            <div style="display:flex;justify-content:space-between;font-size:11px;margin-bottom:3px">
+              <span style="color:var(--t3)">${n}</span><span>${s[n.toLowerCase()+'_answers']} javob</span>
+            </div>
+          </div>`).join('')}
+        <div style="font-size:10px;color:var(--t3);margin-top:8px">Boshlangan: ${fDT(s.started_at)}</div>
+      </div>`).join('');
+  } catch(e){}
+}
+
+async function aPosts(c) {
+  const ps = await api('/admin/posts',{role:'admin'}).catch(()=>[]);
+  c.innerHTML=`
+    <div style="margin-bottom:14px"><button class="btn btn-p" onclick="showPostMod()">+ Yangi post</button></div>
+    <div style="display:flex;flex-direction:column;gap:12px">
+      ${ps.map(p=>`<div class="card"><div class="card-h"><div class="card-t" style="font-size:14px">${p.title}</div><div style="display:flex;gap:8px;align-items:center"><span class="${p.is_published?'bd bd-g':'bd bd-y'}">${p.is_published?'Nashr':'Yashirin'}</span><button class="btn btn-r btn-sm" onclick="delPost(${p.id})">🗑️</button></div></div><p style="font-size:13px;color:var(--t2);line-height:1.7">${p.content.substring(0,200)}${p.content.length>200?'...':''}</p><div style="font-size:11px;color:var(--t3);margin-top:8px">${fDT(p.created_at)}</div></div>`).join('')||'<div class="es"><div class="ei">📰</div><p>Hali post yo\'q</p></div>'}
+    </div>`;
+}
+function showPostMod(){oModal('Yangi post',`<div class="fl"><label>Sarlavha</label><input class="fi" id="pt-t" placeholder="Post sarlavhasi"></div><div class="fl"><label>Matn</label><textarea class="fi" id="pt-c" style="min-height:130px" placeholder="Post matni..."></textarea></div><div class="fl"><label>Holat</label><select class="fi" id="pt-p"><option value="1">Nashr qilish</option><option value="0">Yashirin</option></select></div>`,`<button class="btn btn-o" onclick="cModal()">Bekor</button><button class="btn btn-p" onclick="addPost()">Saqlash</button>`);}
+async function addPost(){try{await api('/admin/posts',{method:'POST',role:'admin',body:{title:document.getElementById('pt-t').value,content:document.getElementById('pt-c').value,is_published:parseInt(document.getElementById('pt-p').value)}});cModal();toast('Saqlandi','success');aNav('posts');}catch(e){toast(e.message,'error');}}
+async function delPost(id){if(!confirm('O\'chirishni tasdiqlaysizmi?'))return;try{await api(`/admin/posts/${id}`,{method:'DELETE',role:'admin'});toast('O\'chirildi','success');aNav('posts');}catch(e){toast(e.message,'error');}}
+
+// ═══════════════════════════════════════════════════
+// OWNER AUTH & PANEL
+// ═══════════════════════════════════════════════════
+async function oLogin() {
+  const username = document.getElementById('o-user').value.trim();
+  const password = document.getElementById('o-pass').value;
+  if (!username || !password) { toast('Login va parol kiriting', 'error'); return; }
+
+  const btn = document.querySelector('#p-oauth .btn-w');
+  if (btn) { btn.disabled = true; btn.textContent = 'Kiring...'; }
+
+  try {
+    const d = await api('/auth/owner/login', {method:'POST', body:{ username, password }});
+    T.owner = d.token;
+    localStorage.setItem('cdi_owner', d.token);
+    goPage('p-owner');
+    oNav('dash');
+  } catch(e) {
+    toast(e.message, 'error');
+    if (btn) { btn.disabled = false; btn.textContent = 'Kirish'; }
+  }
+}
+
+const O_TITLES={dash:'Dashboard',revenue:'Daromad',opays:'Barcha To\'lovlar',ores:'Barcha Natijalar',admins:'Adminlar',osett:'Sozlamalar'};
+function oNav(s){navig('owner',s);document.getElementById('o-ptitle').textContent=O_TITLES[s]||s;const c=document.getElementById('o-content');({dash:oDash,revenue:oRevenue,opays:oPaysList,ores:oResList,admins:oAdmins,osett:oSett})[s]?.(c);}
+
+async function oDash(c) {
+  c.innerHTML=loading();
+  try {
+    const d=await api('/owner/dashboard',{role:'owner'});
+    const {stats,monthlyRevenue,thisMonth,lastMonth,topExams,userGrowth}=d;
+    const gr=lastMonth.revenue>0?(((thisMonth.revenue-lastMonth.revenue)/lastMonth.revenue)*100).toFixed(1):100;
+    c.innerHTML=`
+      <div class="g4" style="margin-bottom:20px">
+        <div class="sc"><div class="si bg-a tc-a">👥</div><div class="sv">${stats.totalUsers}</div><div class="sl">Jami foydalanuvchilar</div></div>
+        <div class="sc"><div class="si bg-g tc-g">💰</div><div class="sv">${(stats.totalRevenue/1000000).toFixed(1)}M</div><div class="sl">Jami daromad</div><div class="ss tc-g">Bu oy: ${(thisMonth.revenue/1000000).toFixed(1)}M UZS</div></div>
+        <div class="sc"><div class="si bg-p tc-p">📝</div><div class="sv">${stats.totalMocks}</div><div class="sl">Yakunlangan mocklar</div></div>
+        <div class="sc"><div class="si ${parseFloat(gr)>=0?'bg-g tc-g':'bg-r tc-r'}">${parseFloat(gr)>=0?'📈':'📉'}</div><div class="sv" style="color:${parseFloat(gr)>=0?'var(--g)':'var(--r)'}">${parseFloat(gr)>=0?'+':''}${gr}%</div><div class="sl">Oylik o'sish</div></div>
+      </div>
+      <div class="g2" style="margin-bottom:20px">
+        <div class="card"><div class="card-h"><div class="card-t">📊 Oylik daromad (12 oy)</div></div>${barChart(monthlyRevenue.map(m=>({label:m.month?.slice(5)||m.month,value:m.revenue||0})))}</div>
+        <div class="card"><div class="card-h"><div class="card-t">👥 Foydalanuvchi o'sishi</div></div>${barChart(userGrowth.map(m=>({label:m.month?.slice(5)||m.month,value:m.count||0})),false)}</div>
+      </div>
+      <div class="g2">
+        <div class="card"><div class="card-h"><div class="card-t">🏆 Top imtihonlar</div></div>
+          <div class="tw"><table><thead><tr><th>Imtihon</th><th>To'lovlar</th><th>Daromad</th></tr></thead>
+          <tbody>${(topExams||[]).map(e=>`<tr><td>${e.title}</td><td>${e.payment_count||0}</td><td style="font-weight:700;color:var(--g)">${fMon(e.total_revenue||0)}</td></tr>`).join('')}</tbody></table></div>
+        </div>
+        <div class="card"><div class="card-h"><div class="card-t">📋 Tizim holati</div></div>
+          ${[['Bu oygi daromad',fMon(thisMonth.revenue),'tc-g'],['O\'tgan oy daromad',fMon(lastMonth.revenue),'tc-a'],['Kutilayotgan to\'lovlar',stats.pendingPayments,'tc-y'],['Faol testlar',stats.activeTests,'tc-g'],['Jami imtihonlar',stats.totalExams,'']].map(([k,v,cl])=>`
+            <div style="display:flex;justify-content:space-between;padding:9px 12px;background:var(--bg3);border-radius:8px;margin-bottom:6px">
+              <span style="color:var(--t2);font-size:13px">${k}</span>
+              <strong class="${cl}" style="font-size:13px">${v}</strong>
+            </div>`).join('')}
+        </div>
+      </div>`;
+  } catch(e){c.innerHTML=err(e);}
+}
+
+async function oRevenue(c) {
+  c.innerHTML=loading();
+  try{
+    const d=await api('/owner/dashboard',{role:'owner'});
+    const {monthlyRevenue,dailyRevenue,thisMonth,lastMonth}=d;
+    c.innerHTML=`
+      <div class="g2" style="margin-bottom:20px">
+        <div class="sc"><div class="si bg-g tc-g">💰</div><div class="sv">${fMon(thisMonth.revenue)}</div><div class="sl">Bu oy daromad</div><div class="ss tc-g">${thisMonth.count} ta to'lov</div></div>
+        <div class="sc"><div class="si bg-a tc-a">💳</div><div class="sv">${fMon(lastMonth.revenue)}</div><div class="sl">O'tgan oy daromad</div><div class="ss tc-a">${lastMonth.count} ta to'lov</div></div>
+      </div>
+      <div class="g2">
+        <div class="card"><div class="card-h"><div class="card-t">Oylik daromad (12 oy)</div></div>${barChart(monthlyRevenue.map(m=>({label:m.month,value:m.revenue||0})))}</div>
+        <div class="card"><div class="card-h"><div class="card-t">Kunlik daromad (30 kun)</div></div>${barChart(dailyRevenue.slice(-15).map(m=>({label:m.day?.slice(5),value:m.revenue||0})))}</div>
+      </div>`;
+  }catch(e){c.innerHTML=err(e);}
+}
+
+async function oPaysList(c){
+  c.innerHTML=loading();
+  try{
+    const ps=await api('/owner/all-payments',{role:'owner'});
+    const tot=ps.filter(p=>p.status==='approved').reduce((s,p)=>s+p.amount,0);
+    c.innerHTML=`<div class="al al-g" style="margin-bottom:14px">Jami tasdiqlangan: <strong>${fMon(tot)}</strong></div>
+      <div class="tw"><table><thead><tr><th>#</th><th>Foydalanuvchi</th><th>Imtihon</th><th>Summa</th><th>Holat</th><th>Sana</th></tr></thead>
+      <tbody>${ps.map(p=>`<tr><td style="color:var(--t3)">${p.id}</td><td><div style="font-weight:600">${p.full_name}</div><div style="font-size:11px;color:var(--t3)">${p.phone}</div></td><td>${p.exam_title}<br><small style="color:var(--t3)">${p.exam_date}</small></td><td><strong>${fMon(p.amount)}</strong></td><td>${bBadge(p.status)}</td><td style="font-size:11px;color:var(--t3)">${fDT(p.created_at)}</td></tr>`).join('')}</tbody></table></div>`;
+  }catch(e){c.innerHTML=err(e);}
+}
+
+async function oResList(c){
+  c.innerHTML=loading();
+  try{
+    const rs=await api('/owner/all-results',{role:'owner'});
+    c.innerHTML=`<div class="tw"><table><thead><tr><th>Foydalanuvchi</th><th>Imtihon</th><th>L</th><th>R</th><th>W</th><th>Overall</th><th>Holat</th></tr></thead>
+    <tbody>${rs.map(r=>`<tr><td><div style="font-weight:600">${r.full_name}</div><div style="font-size:11px;color:var(--t3)">${r.phone}</div></td><td>${r.exam_title}<br><small style="color:var(--t3)">${r.exam_date}</small></td><td>${r.listening_score||'—'}</td><td>${r.reading_score||'—'}</td><td>${r.writing_score||'—'}</td><td><div class="bs" style="width:36px;height:36px;font-size:14px">${r.overall_score||'—'}</div></td><td>${r.is_published?'<span class="bd bd-g">E\'lon qilindi</span>':'<span class="bd bd-y">Yashirin</span>'}</td></tr>`).join('')}</tbody></table></div>`;
+  }catch(e){c.innerHTML=err(e);}
+}
+
+async function oAdmins(c){
+  const ads=await api('/owner/admins',{role:'owner'}).catch(()=>[]);
+  c.innerHTML=`<div style="margin-bottom:14px"><button class="btn btn-p" onclick="showAddAdm()">+ Yangi admin</button></div>
+    <div class="tw"><table><thead><tr><th>Username</th><th>Ism</th><th>Role</th><th>Holat</th><th>Sana</th><th>Amal</th></tr></thead>
+    <tbody>${ads.map(a=>`<tr>
+      <td><strong>${a.username}</strong></td><td>${a.full_name||'—'}</td>
+      <td><span class="bd ${a.role==='owner'?'bd-y':'bd-a'}">${a.role}</span></td>
+      <td>${a.is_active?'<span class="bd bd-g">Faol</span>':'<span class="bd bd-r">Bloklangan</span>'}</td>
+      <td style="font-size:11px;color:var(--t3)">${fDate(a.created_at)}</td>
+      <td>${a.role!=='owner'?`<div style="display:flex;gap:4px"><button class="btn btn-y btn-sm" onclick="showChPass(${a.id})">🔑 Parol</button><button class="btn ${a.is_active?'btn-r':'btn-g'} btn-sm" onclick="togAdm(${a.id})">${a.is_active?'Bloklash':'Ochish'}</button></div>`:'—'}</td>
+    </tr>`).join('')}</tbody></table></div>`;
+}
+function showAddAdm(){oModal('Yangi admin qo\'shish',`<div class="fl"><label>Username</label><input class="fi" id="na-u" placeholder="admin2"></div><div class="fl"><label>To'liq ism</label><input class="fi" id="na-n" placeholder="John Doe"></div><div class="fl"><label>Parol</label><input class="fi" type="password" id="na-p" placeholder="Kamida 6 ta belgi"></div>`,`<button class="btn btn-o" onclick="cModal()">Bekor</button><button class="btn btn-p" onclick="addAdm()">Qo'shish</button>`);}
+async function addAdm(){try{await api('/owner/admins',{method:'POST',role:'owner',body:{username:document.getElementById('na-u').value,full_name:document.getElementById('na-n').value,password:document.getElementById('na-p').value,role:'admin'}});cModal();toast('Admin qo\'shildi','success');oNav('admins');}catch(e){toast(e.message,'error');}}
+async function togAdm(id){try{await api(`/owner/admins/${id}/toggle`,{method:'PUT',role:'owner'});toast('O\'zgartirildi','success');oNav('admins');}catch(e){toast(e.message,'error');}}
+function showChPass(id){oModal('Parolni o\'zgartirish',`<div class="fl"><label>Yangi parol</label><input class="fi" type="password" id="cp-p" placeholder="Kamida 6 ta belgi"></div>`,`<button class="btn btn-o" onclick="cModal()">Bekor</button><button class="btn btn-p" onclick="chAdmPass(${id})">O'zgartirish</button>`);}
+async function chAdmPass(id){try{await api(`/owner/admins/${id}/password`,{method:'PUT',role:'owner',body:{password:document.getElementById('cp-p').value}});cModal();toast('Parol o\'zgartirildi','success');}catch(e){toast(e.message,'error');}}
+
+async function oSett(c){
+  let si={};try{si=await api('/owner/system-info',{role:'owner'});}catch(e){}
+  c.innerHTML=`<div class="g2">
+    <div class="card"><div class="card-h"><div class="card-t">🔑 Parolni o'zgartirish</div></div>
+      <div class="fl"><label>Eski parol</label><input class="fi" type="password" id="ow-op"></div>
+      <div class="fl"><label>Yangi parol</label><input class="fi" type="password" id="ow-np"></div>
+      <button class="btn btn-p" onclick="chOwPass()">O'zgartirish</button>
+    </div>
+    <div class="card"><div class="card-h"><div class="card-t">⚙️ Tizim</div></div>
+      <div style="display:flex;flex-direction:column;gap:7px">
+        ${Object.entries(si).map(([k,v])=>`<div style="display:flex;justify-content:space-between;padding:8px 10px;background:var(--bg3);border-radius:8px"><span style="color:var(--t2);font-size:13px">${k.replace(/_/g,' ')}</span><strong style="font-size:13px">${v}</strong></div>`).join('')}
+      </div>
+    </div>
+  </div>`;
+}
+async function chOwPass(){try{await api('/owner/change-password',{method:'PUT',role:'owner',body:{old_password:document.getElementById('ow-op').value,new_password:document.getElementById('ow-np').value}});toast('Parol o\'zgartirildi!','success');document.getElementById('ow-op').value='';document.getElementById('ow-np').value='';}catch(e){toast(e.message,'error');}}
+
+// ═══════════════════════════════════════════════════
+// HELPERS
+// ═══════════════════════════════════════════════════
+function loading(){return '<div class="es"><div class="ei" style="animation:spin 1s linear infinite;display:inline-block">⟳</div><p style="margin-top:8px">Yuklanmoqda...</p></div>';}
+function err(e){return `<div class="al al-r">❌ Xato: ${e.message}</div>`;}
+function esc(s){return String(s).replace(/'/g,"\\'");}
+
+function barChart(items, isMoney=true) {
+  if(!items.length) return '<div class="es" style="padding:16px"><p>Ma\'lumot yo\'q</p></div>';
+  const max=Math.max(...items.map(i=>i.value))||1;
+  return `<div>${items.map(it=>`<div class="bc-item"><div class="bc-lbl">${it.label}</div><div class="bc-trk"><div class="bc-fill" style="width:${Math.max(2,(it.value/max)*100)}%"></div></div><div class="bc-val">${isMoney?(it.value/1000).toFixed(0)+'K':it.value}</div></div>`).join('')}</div>`;
+}
+
+// ═══════════════════════════════════════════════════
+// INIT — robust routing (works with any server/proxy)
+// ═══════════════════════════════════════════════════
+
+// Which panel to show? Check URL path AND ?panel= param AND localStorage
+function detectPanel() {
+  const pathname = location.pathname.toLowerCase();
+  const params   = new URLSearchParams(location.search);
+  const qpanel   = params.get('panel') || '';
+
+  if (pathname.includes('/owner') || qpanel === 'owner') return 'owner';
+  if (pathname.includes('/admin') || qpanel === 'admin') return 'admin';
+  return 'user';
+}
+
+// Validate a stored token quickly (just check it's a non-empty string, real check is on API call)
+function hasToken(key) {
+  const t = localStorage.getItem(key);
+  return t && t.length > 20;
+}
+
+window.addEventListener('load', async () => {
+  const panel = detectPanel();
+
+  // ── OWNER ──────────────────────────────────────────
+  if (panel === 'owner') {
+    if (hasToken('cdi_owner')) {
+      T.owner = localStorage.getItem('cdi_owner');
+      // Verify token still valid
+      try {
+        await api('/owner/dashboard', { role: 'owner' });
+        goPage('p-owner'); oNav('dash');
+      } catch(e) {
+        localStorage.removeItem('cdi_owner');
+        goPage('p-oauth');
+      }
+    } else {
+      goPage('p-oauth');
+    }
+    return;
+  }
+
+  // ── ADMIN ──────────────────────────────────────────
+  if (panel === 'admin') {
+    if (hasToken('cdi_admin')) {
+      T.admin = localStorage.getItem('cdi_admin');
+      try {
+        const check = await fetch('/api/admin/payments?status=pending', {
+          headers: { Authorization: 'Bearer ' + T.admin }
+        });
+        if (check.ok) {
+          const adm = JSON.parse(atob(T.admin.split('.')[1].replace(/-/g,'+').replace(/_/g,'/')));
+          document.getElementById('a-nm').textContent = 'Admin';
+          goPage('p-admin'); aNav('dash'); loadAPendCnt();
+        } else {
+          throw new Error('invalid');
+        }
+      } catch(e) {
+        localStorage.removeItem('cdi_admin');
+        goPage('p-aauth');
+      }
+    } else {
+      goPage('p-aauth');
+    }
+    return;
+  }
+
+  // ── USER ───────────────────────────────────────────
+  if (hasToken('cdi_user')) {
+    T.user = localStorage.getItem('cdi_user');
+    try {
+      const r = await fetch('/api/user/profile', {
+        headers: { Authorization: 'Bearer ' + T.user }
+      });
+      if (r.ok) {
+        const u = await r.json();
+        CU = u; initUser(u);
+      } else {
+        throw new Error('invalid');
+      }
+    } catch(e) {
+      localStorage.removeItem('cdi_user');
+      goPage('p-uauth');
+    }
+  } else {
+    goPage('p-uauth');
+  }
+});
+
+// Close modal on backdrop click / Escape
+document.getElementById('gmo').addEventListener('click', e=>{if(e.target===e.currentTarget)cModal();});
+document.addEventListener('keydown', e=>{if(e.key==='Escape')cModal();});
+</script>
+<style>@keyframes spin{to{transform:rotate(360deg)}}</style>
+</body>
+</html>
